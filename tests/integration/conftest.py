@@ -10,8 +10,10 @@ from scraper.common.migrate import run_migrations
 from scraper.common.redis_client import redis_client
 
 # Every table the tests write to; TRUNCATE ... CASCADE empties them together.
-TABLES = ('links, content_blocks, document_versions, fetches, documents, pages, dead_letter_jobs, '
-          'validation_rejections, crawl_urls, crawls, sites, users')
+TABLES = (
+    'links, content_blocks, document_versions, fetches, documents, pages, dead_letter_jobs, '
+    'validation_rejections, crawl_urls, crawls, sites, users'
+)
 
 
 # Runs once per test session: creates the test database if it is missing and applies the migrations.
@@ -39,7 +41,10 @@ def clean_state():
 def site():
     # A fake site with small limits (2 levels, 5 pages), so tests can reach the limits quickly.
     config = {
-        'allowed_hosts': ['t.test'], 'seeds': ['http://t.test/items?page=1'], 'max_depth': 2, 'max_pages': 5,
+        'allowed_hosts': ['t.test'],
+        'seeds': ['http://t.test/items?page=1'],
+        'max_depth': 2,
+        'max_pages': 5,
         'selectors': {'main': 'main', 'title': 'h1'},
     }
     with pool().connection() as conn:
