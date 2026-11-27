@@ -84,3 +84,37 @@ sites:
       main: main
       title: h1
       remove: [nav, footer]
+  
+  # Local pages rendered by JavaScript, to test the browser fetch mode.
+  - key: local_js
+    name: Local JavaScript pages
+    base_url: http://testserver:9000
+    fetch_mode: browser
+    rps: 2
+    allowed_hosts: [testserver]
+    seeds: [http://testserver:9000/js/1]
+    max_depth: 25
+    max_pages: 30
+    browser:
+      wait_selector: article
+    selectors:
+      main: article
+      title: h1
+
+  # Used by scripts/benchmark.py: only listing and item pages, so the measurement stays steady.
+  - key: bench
+    name: Benchmark (listing and item pages only)
+    base_url: http://testserver:9000
+    fetch_mode: http
+    rps: 8
+    allowed_hosts: [testserver]
+    seeds:
+      - http://testserver:9000/items?page=1
+      # ... one line per page up to page=24
+    max_depth: 2
+    max_pages: 1000
+    url_include: [/items]
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer]

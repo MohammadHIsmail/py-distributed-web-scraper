@@ -63,6 +63,9 @@ services:
       context: .
       dockerfile: docker/api.Dockerfile
     command: uvicorn scraper.api.main:app --host 0.0.0.0 --port 8000
+    # Published so scripts on the host (scripts/ctl.py) can reach the API until the ui proxy on 8080 exists.
+    ports:
+      - '8000:8000'
 
   worker:
     <<: *app
