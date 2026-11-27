@@ -1,0 +1,1 @@
+-- For the initial migration initialization later on
