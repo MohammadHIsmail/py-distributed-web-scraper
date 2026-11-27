@@ -62,8 +62,8 @@ jobs:
           POSTGRES_DB: scraper
         ports:
           - 5432:5432
+        # The job starts only after these health checks pass.
         options: >-
-          # The job starts only after these health checks pass.
           --health-cmd "pg_isready -U scraper" --health-interval 5s --health-timeout 5s --health-retries 12
       redis:
         image: redis:7
