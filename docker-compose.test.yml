@@ -1,8 +1,9 @@
 # Dev override: publishes the PostgreSQL and Redis ports so integration tests on your machine can reach them.
+# Set POSTGRES_PORT in your .env if 5432 is already taken on your machine.
 services:
   postgres:
     ports:
-      - '5432:5432'
+      - '${POSTGRES_PORT:-5432}:5432'
   redis:
     ports:
       - '6379:6379'
