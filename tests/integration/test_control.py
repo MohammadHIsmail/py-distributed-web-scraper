@@ -20,7 +20,9 @@ def test_start_crawl_registers_and_publishes_the_seeds(site, published):
     crawl_id = start_crawl('t', 'full')
     assert published == [(crawl_id, 'http://t.test/items?page=1', 0)]
     with pool().connection() as conn:
-        row = conn.execute('SELECT status, max_pages FROM crawls WHERE id = %s', (crawl_id,)).fetchone()
+        row = conn.execute(
+            'SELECT status, max_pages FROM crawls WHERE id = %s', (crawl_id,)
+        ).fetchone()
     assert row['status'] == 'running' and row['max_pages'] == 5
 
 
