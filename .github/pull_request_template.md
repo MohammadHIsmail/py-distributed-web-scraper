@@ -1,9 +1,6 @@
 ## What and why
 <!-- What does this PR change, and why? -->
 
-## Step in the guide
-<!-- Section and step, for example 7.1 URL normalization -->
-
 ## How to test
 1.
 2.
