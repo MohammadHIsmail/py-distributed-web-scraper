@@ -1,0 +1,19 @@
+# .gitignore
+
+#python env and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# project env and modules
+.env
+node_modules/
+
+# react
+ui/dist/
+
+# collected data, logs and benchmarking
+data/
+*.log
+benchmark.csv
