@@ -1,2 +1,86 @@
-# will be filled later when filling site details
-sites: []
+# One block per website. key, name, base_url, fetch_mode and rps become table columns; everything else is
+# stored as JSON config.
+sites:
+  - key: homebrew
+    name: Homebrew formulae (static HTML)
+    base_url: https://formulae.brew.sh
+    fetch_mode: http
+    rps: 1
+    # The crawl never leaves these hosts; url_include and url_exclude narrow the paths further.
+    allowed_hosts: [formulae.brew.sh]
+    seeds: [https://formulae.brew.sh/formula/]
+    max_depth: 1
+    # max_depth counts link hops from a seed and max_pages caps the crawl size; both keep the demo crawl small.
+    max_pages: 300
+    url_include: [/formula/]
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer, header]
+      fields:
+        license: {label: License}
+        version: {label: Version}
+
+  - key: crates
+    name: crates.io (JavaScript rendered)
+    base_url: https://crates.io
+    # 'browser' renders the page with Playwright, because crates.io builds its content with JavaScript.
+    fetch_mode: browser
+    # 0.4 requests per second: rendering with a browser is heavier, so it is crawled more gently.
+    rps: 0.4
+    allowed_hosts: [crates.io]
+    seeds:
+      - https://crates.io/crates?page=1&per_page=50&sort=downloads
+      - https://crates.io/crates?page=2&per_page=50&sort=downloads
+      - https://crates.io/crates?page=3&per_page=50&sort=downloads
+    max_depth: 1
+    max_pages: 160
+    url_include: [/crates]
+    browser:
+      # Wait for the page's data requests to finish and for an <h1> to appear before reading the HTML.
+      wait_idle: true
+      wait_selector: h1
+      # Requests to /api/v1/ are blocked unless they match api_allow, so the page loads only the data we need.
+      api_marker: /api/v1/
+      api_allow: ['/api/v1/crates?', 'include=']
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer, header]
+      fields:
+        license: {label: License}
+
+  - key: fdroid
+    name: F-Droid apps (static, paginated)
+    base_url: https://f-droid.org
+    fetch_mode: http
+    rps: 1
+    allowed_hosts: [f-droid.org]
+    seeds: [https://f-droid.org/en/packages/]
+    # F-Droid lists its apps over many pages, so a deep limit is needed to follow the pagination.
+    max_depth: 30
+    max_pages: 600
+    url_include: [/en/categories/, /en/packages/]
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer, header]
+      fields:
+        license: {label: License}
+
+  # Our own test server, used by the tests and demos; it can be crawled fast.
+  - key: local_test
+    name: Local test server
+    base_url: http://testserver:9000
+    fetch_mode: http
+    rps: 20
+    allowed_hosts: [testserver]
+    seeds: [http://testserver:9000/]
+    max_depth: 5
+    max_pages: 1000
+    # The test server's /admin/ endpoints edit and delete pages, so the crawler must never follow them.
+    url_exclude: [/admin/]
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer]
