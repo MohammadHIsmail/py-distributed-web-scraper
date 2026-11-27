@@ -50,8 +50,39 @@ jobs:
       - uses: actions/checkout@v7
       - run: cp .env.example .env && docker compose config -q
 
+  # Integration tests need real PostgreSQL and Redis, which GitHub starts as service containers next to the job.
+  integration-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: scraper
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: scraper
+        ports:
+          - 5432:5432
+        options: >-
+          # The job starts only after these health checks pass.
+          --health-cmd "pg_isready -U scraper" --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -e '.[api,worker,testserver,dev]'
+      # Runs only the tests marked 'integration'; the default run skips them.
+      - run: pytest -m integration
+
   ci-passed:
-    needs: [lint, test, docker-build]
+    needs: [lint, test, docker-build, compose-config, integration-tests]
     if: always()
     runs-on: ubuntu-latest
     steps:

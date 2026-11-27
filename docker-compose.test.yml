@@ -1,0 +1,8 @@
+# Dev override: publishes the PostgreSQL and Redis ports so integration tests on your machine can reach them.
+services:
+  postgres:
+    ports:
+      - '5432:5432'
+  redis:
+    ports:
+      - '6379:6379'
