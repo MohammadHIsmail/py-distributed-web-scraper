@@ -1,0 +1,96 @@
+name: scraper
+
+x-app: &app
+  env_file: .env
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - '15672:15672'
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    env_file: .env
+    command: python -m scraper.common.bootstrap
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    <<: *app
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    command: uvicorn scraper.api.main:app --host 0.0.0.0 --port 8000
+
+  worker:
+    <<: *app
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    command: celery -A scraper.crawler.celery_app worker -Q crawl -c ${WORKER_CONCURRENCY:-1} --prefetch-multiplier=1 -n worker@%h --loglevel=INFO
+    stop_grace_period: 60s
+    # no container_name and no ports: required for --scale worker=N
+
+  testserver:
+    build:
+      context: .
+      dockerfile: docker/testserver.Dockerfile
+    command: uvicorn scraper.testserver.app:app --host 0.0.0.0 --port 9000
+    environment:
+      LATENCY_MS: ${TEST_LATENCY_MS:-0}
+    ports:
+      - '9000:9000'
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    ports:
+      - '8080:80'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
