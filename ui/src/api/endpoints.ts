@@ -1,0 +1,35 @@
+import type { CrawlMode } from '../constants/config'
+import { request } from './client'
+import type {
+  Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentVersion, Health, Me, RawPage,
+  SearchHit, Site, VersionSummary,
+} from './types'
+
+// Builds the options for a POST request; a body is sent as JSON only when one is given.
+const post = (body?: unknown): RequestInit => ({ method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
+
+// One small function per API route. Hooks call these and never use fetch directly.
+export const getMe = () => request<Me>('/auth/me')
+export const login = (email: string, password: string) => request<Me>('/auth/login', post({ email, password }))
+export const logout = () => request<{ ok: boolean }>('/auth/logout', post())
+
+export const getHealth = () => request<Health>('/health')
+export const getSites = () => request<Site[]>('/sites')
+
+export const getCrawls = () => request<Crawl[]>('/crawls')
+export const getCrawl = (id: string) => request<CrawlDetail>('/crawls/' + id)
+export const startCrawl = (siteKey: string, mode: CrawlMode) =>
+  request<{ id: string }>('/crawls', post({ site_key: siteKey, mode }))
+
+export const getDeadLetters = () => request<DeadLetter[]>('/dlq')
+export const retryDeadLetter = (id: number) => request<{ ok: boolean }>('/dlq/' + id + '/retry', post())
+
+// The site filter is left out of the URL when no site is chosen.
+export const searchDocuments = (q: string, site: string) =>
+  request<SearchHit[]>('/search?' + new URLSearchParams(site ? { q, site } : { q }).toString())
+
+export const getDocument = (id: string) => request<DocumentDetail>('/documents/' + id)
+export const getVersions = (id: string) => request<VersionSummary[]>('/documents/' + id + '/versions')
+export const getVersion = (id: string, number: number) =>
+  request<DocumentVersion>('/documents/' + id + '/versions/' + number)
+export const getRawPage = (pageId: number) => request<RawPage>('/pages/' + pageId + '/raw')
