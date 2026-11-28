@@ -1,3 +1,8 @@
+# Architecture
+
+## System overview
+
+```text
   Browser (UI)  --->  nginx (ui) --/api--> FastAPI (api) ---> PostgreSQL
                                               |   |
                                               |   +----------> Redis (rate limiter, seen set, robots cache, heartbeats)
@@ -12,8 +17,11 @@
                           +--> clean, validate, hash --> PostgreSQL (pages, fetches, versions, links)
                           +--> discovered links --> back to RabbitMQ
                           +--> target sites (Homebrew, crates.io, F-Droid) and the local test server
+```
 
+## Life of a crawl job
 
+```mermaid
 flowchart TD
   A[URL registered in seen set and crawl_urls pending] --> B[Message published to RabbitMQ]
   B --> C[Worker receives message]
@@ -33,7 +41,11 @@ flowchart TD
   I --> J[Register and publish new links]
   J --> K[Mark done then ack]
   K --> L[Check if crawl finished]
+```
 
+## What happens when a worker dies
+
+```mermaid
 sequenceDiagram
   participant Q as RabbitMQ
   participant W1 as Worker 1
@@ -50,3 +62,4 @@ sequenceDiagram
   W2->>Q: publish new links
   W2->>DB: mark done
   W2->>Q: ack
+```
