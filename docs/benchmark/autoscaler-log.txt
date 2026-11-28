@@ -1,0 +1,23 @@
+﻿Run with jobs_per_worker=5 (demo setting; production default is 50), bench crawl of 26 pages, 2026-11-29
+
+python scripts/autoscaler.py
+[+] up 8/8
+ âœ” Container scraper-worker-1   Running                                                                                                                                                             0.0s
+ âœ” Container scraper-postgres-1 Healthy                                                                                                                                                             0.2s
+ âœ” Container scraper-redis-1    Healthy                                                                                                                                                             0.2s
+ âœ” Container scraper-rabbitmq-1 Healthy                                                                                                                                                             0.2s
+ âœ” Container scraper-worker-4   Started                                                                                                                                                             3.0s
+ âœ” Container scraper-worker-2   Started                                                                                                                                                             2.5s
+ âœ” Container scraper-worker-3   Started                                                                                                                                                             2.8s
+ âœ” Container scraper-migrate-1  Exited                                                                                                                                                              2.1s
+queue=19 workers 1 -> 4
+[+] up 8/8
+ âœ” Container scraper-worker-1   Running                                                                                                                                                             0.0s
+ âœ” Container scraper-postgres-1 Healthy                                                                                                                                                             2.7s
+ âœ” Container scraper-redis-1    Healthy                                                                                                                                                             2.7s
+ âœ” Container scraper-rabbitmq-1 Healthy                                                                                                                                                             2.7s
+ âœ” Container scraper-worker-4   Removed                                                                                                                                                             2.5s
+ âœ” Container scraper-worker-3   Removed                                                                                                                                                             2.6s
+ âœ” Container scraper-worker-2   Removed                                                                                                                                                             2.7s
+ âœ” Container scraper-migrate-1  Exited                                                                                                                                                              1.8s
+queue=0 workers 4 -> 1
