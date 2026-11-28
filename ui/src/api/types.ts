@@ -1,0 +1,51 @@
+import type { CrawlMode } from '../constants/config'
+
+// These types mirror the JSON the API returns (Section 10). If a field changes there, change it here too.
+export type Role = 'admin' | 'viewer'
+export type Me = { email: string; role: Role }
+export type Health = { status: string; db: boolean; redis: boolean; queue_depth: number | null; active_workers: number }
+export type Site = { key: string; name: string; base_url: string; fetch_mode: string; rps: number }
+
+export type Crawl = { id: string; site_key: string; mode: CrawlMode; status: string; total: number; finished: number }
+export type CrawlError = { url: string; status: string; attempts: number; last_error: string; updated_at: string }
+export type CrawlDetail = Crawl & { counts: Record<string, number>; errors: CrawlError[] }
+export type DeadLetter = {
+  id: number
+  crawl_id: string
+  site_key: string
+  url: string
+  attempts: number
+  last_error: string
+  failed_at: string
+  status: string
+}
+
+export type SearchHit = { id: string; site_key: string; url: string; title: string; snippet: string }
+
+// One content block of a document; which of the data fields exist depends on its type.
+export type Block = {
+  position: number
+  type: 'heading' | 'paragraph' | 'list' | 'table' | 'code'
+  level: number | null
+  text: string
+  data: { items?: string[]; ordered?: boolean; headers?: string[]; rows?: string[][] }
+}
+export type DocumentVersion = {
+  version_number: number
+  title: string
+  crawled_at: string
+  fields: Record<string, string>
+  blocks: Block[]
+}
+export type DocumentLink = { target_url: string; link_text: string }
+export type DocumentDetail = {
+  id: string
+  site: string
+  url: string
+  status: string
+  page_id: number
+  current: DocumentVersion
+  links: DocumentLink[]
+}
+export type VersionSummary = { version_number: number; crawled_at: string; content_hash: string }
+export type RawPage = { status_code: number; fetched_at: string; html: string }
