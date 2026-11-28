@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
+import RequireAuth from './components/auth/RequireAuth'
 import { ROUTES } from './constants/routes'
+import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 
 export default function App() {
@@ -7,6 +9,9 @@ export default function App() {
   return (
     <Routes>
       <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route path={ROUTES.dashboard} element={<DashboardPage />} />
+      </Route>
     </Routes>
   )
 }
