@@ -4,7 +4,9 @@ import threading
 import time
 from urllib.parse import urlsplit
 
+import psycopg
 from celery.signals import worker_ready
+from psycopg_pool import PoolTimeout
 
 from scraper.common.config import get_settings
 from scraper.common.redis_client import redis_client
@@ -16,6 +18,13 @@ from scraper.crawler.ratelimit import DomainRateLimiter
 
 settings = get_settings()
 
+# Errors that mean 'PostgreSQL could not be reached' (a restart, a dropped connection, an exhausted pool),
+# as opposed to a problem with the page itself.
+DB_UNAVAILABLE = (psycopg.OperationalError, PoolTimeout)
+# How many times a job is put back on the queue when the database is down at its start. The waits grow
+# from 5 s to 60 s, so this covers a database outage of about five minutes.
+DB_RETRIES = 8
+
 
 # One Celery task per URL. Celery's own retry limit is off (max_retries=None) because retries are
 # limited by our attempt counter in the database, which survives worker restarts.
@@ -24,7 +33,15 @@ def process_url(self, crawl_id: str, url: str, depth: int) -> None:
     # RabbitMQ flags a job as redelivered when its previous worker died before acknowledging it.
     redelivered = bool((self.request.delivery_info or {}).get('redelivered'))
     # begin() counts this attempt in PostgreSQL and returns None if the URL already finished.
-    attempts = state.begin(crawl_id, url)
+    try:
+        attempts = state.begin(crawl_id, url)
+    except DB_UNAVAILABLE as exc:
+        # The database was unreachable, so nothing was counted yet. Put the job back on the queue instead of
+        # losing it: Celery acknowledges a task that fails with an unexpected error, and the URL would stay
+        # 'pending' for ever. This does not use up one of the URL's attempts.
+        raise self.retry(
+            countdown=min(60, 5 * 2**self.request.retries), exc=exc, max_retries=DB_RETRIES
+        ) from exc
     if attempts is None:  # already finished earlier: duplicate or redelivered job
         state.after_job(crawl_id)
         return
