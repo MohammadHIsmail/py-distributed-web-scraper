@@ -1,10 +1,16 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // In development /api is forwarded to the API on port 8000 and the /api prefix is removed,
-  // which is what nginx does in production.
+  // In dev, /api goes to the FastAPI server with the prefix removed, as nginx does in production.
   server: { proxy: { '/api': { target: 'http://localhost:8000', rewrite: (p) => p.replace(/^[/]api/, '') } } },
+  test: {
+    // jsdom gives the tests a fake browser DOM, so components can render without a real browser.
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    include: ['src/**/*.test.{ts,tsx}'],
+    // Tests call this fake base URL; msw intercepts it, so no real server is needed.
+    env: { VITE_API_BASE: 'http://localhost/api' },
+  },
 })
