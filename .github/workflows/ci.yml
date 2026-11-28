@@ -98,7 +98,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-      # - run: npm test
+      - run: npm test
 
   ci-passed:
     needs: [lint, test, docker-build, compose-config, integration-tests, ui-checks]
