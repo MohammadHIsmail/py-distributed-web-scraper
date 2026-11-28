@@ -118,3 +118,19 @@ sites:
       main: main
       title: h1
       remove: [nav, footer]
+  
+  # Used by scripts/smoke_test.py: exactly the 26 pages the smoke test expects.
+  - key: smoke
+    name: Smoke test (26 pages)
+    base_url: http://testserver:9000
+    fetch_mode: http
+    rps: 20
+    allowed_hosts: [testserver]
+    seeds: ['http://testserver:9000/items?page=1']
+    max_depth: 1
+    max_pages: 30
+    url_include: [/items]
+    selectors:
+      main: main
+      title: h1
+      remove: [nav, footer]

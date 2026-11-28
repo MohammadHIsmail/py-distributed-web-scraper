@@ -1,0 +1,5 @@
+# CI override: publishes the API port so the smoke test can reach it from the runner.
+services:
+  api:
+    ports:
+      - '8000:8000'
