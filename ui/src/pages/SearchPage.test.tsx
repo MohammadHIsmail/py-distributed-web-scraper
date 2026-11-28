@@ -1,0 +1,40 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { mockGet, mockLoggedIn, url, VIEWER } from '../test/mockApi'
+import { renderApp } from '../test/renderApp'
+import { server } from '../test/server'
+
+// The ⟦ ⟧ characters are the highlight markers the API puts around matched words.
+const hit = { id: 'doc-1', site_key: 'homebrew', url: 'https://x.test/wget', title: 'Sorting Lists',
+  snippet: 'Use the ⟦sort⟧ method' }
+
+describe('SearchPage', () => {
+  it('shows highlighted results that link to the document', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    server.use(http.get(url('/search'), ({ request }) => {
+      const q = new URL(request.url).searchParams.get('q')
+      return HttpResponse.json(q === 'sort' ? [hit] : [])
+    }))
+    const { container } = renderApp('/search')
+    const user = userEvent.setup()
+    await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    const link = await screen.findByRole('link', { name: 'Sorting Lists' })
+    expect(link).toHaveAttribute('href', '/documents/doc-1')
+    expect(container.querySelector('mark')).toHaveTextContent('sort')
+  })
+
+  it('says so when nothing matches', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [])
+    server.use(http.get(url('/search'), () => HttpResponse.json([])))
+    renderApp('/search')
+    const user = userEvent.setup()
+    await user.type(await screen.findByPlaceholderText('Keywords'), 'nothing')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(await screen.findByText('No results.')).toBeInTheDocument()
+  })
+})
