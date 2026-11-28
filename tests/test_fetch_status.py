@@ -5,7 +5,9 @@ from scraper.crawler.fetch import HttpFetcher
 
 def fetcher_returning(status: int) -> HttpFetcher:
     fetcher = HttpFetcher('Test/1.0 (+mailto:test@example.test)', 5)
-    fetcher.client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(status, text='no')))
+    fetcher.client = httpx.Client(
+        transport=httpx.MockTransport(lambda r: httpx.Response(status, text='no'))
+    )
     return fetcher
 
 
