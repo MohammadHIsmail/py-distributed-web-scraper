@@ -39,13 +39,13 @@ sites:
     browser:
       # Wait for the page's data requests to finish and for an <h1> to appear before reading the HTML.
       wait_idle: true
-      wait_selector: h1
+      wait_selector: 'h1:visible'
       # Requests to /api/v1/ are blocked unless they match api_allow, so the page loads only the data we need.
       api_marker: /api/v1/
       api_allow: ['/api/v1/crates?', 'include=']
     selectors:
       main: main
-      title: h1
+      title: 'div.header h1'
       remove: [nav, footer, header]
       fields:
         license: {label: License}
