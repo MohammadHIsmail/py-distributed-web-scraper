@@ -14,16 +14,25 @@ def seed_sites() -> None:
     with pool().connection() as conn:
         for site in data['sites']:
             # The fixed fields become columns; everything else (seeds, selectors, limits) goes into the JSONB config.
-            config = {k: v for k, v in site.items()
-                      if k not in ('key', 'name', 'base_url', 'fetch_mode', 'rps')}
+            config = {
+                k: v
+                for k, v in site.items()
+                if k not in ('key', 'name', 'base_url', 'fetch_mode', 'rps')
+            }
             conn.execute(
                 'INSERT INTO sites (key, name, base_url, fetch_mode, rps, config) '
                 'VALUES (%s, %s, %s, %s, %s, %s) '
                 'ON CONFLICT (key) DO UPDATE SET name = EXCLUDED.name, '
                 'base_url = EXCLUDED.base_url, fetch_mode = EXCLUDED.fetch_mode, '
                 'rps = EXCLUDED.rps, config = EXCLUDED.config',
-                (site['key'], site['name'], site['base_url'], site['fetch_mode'],
-                 site['rps'], Jsonb(config)),
+                (
+                    site['key'],
+                    site['name'],
+                    site['base_url'],
+                    site['fetch_mode'],
+                    site['rps'],
+                    Jsonb(config),
+                ),
             )
 
 

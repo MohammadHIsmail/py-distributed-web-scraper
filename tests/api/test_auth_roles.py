@@ -45,8 +45,7 @@ def test_garbage_token_means_401():
 
 def test_expired_token_means_401():
     assert (
-        client.get('/crawls', headers={'Authorization': 'Bearer ' + token(-60)}).status_code
-        == 401
+        client.get('/crawls', headers={'Authorization': 'Bearer ' + token(-60)}).status_code == 401
     )
 
 
@@ -57,9 +56,7 @@ def test_token_signed_with_another_secret_means_401():
         'another-secret-another-secret-12345',
         algorithm='HS256',
     )
-    assert (
-        client.get('/crawls', headers={'Authorization': 'Bearer ' + forged}).status_code == 401
-    )
+    assert client.get('/crawls', headers={'Authorization': 'Bearer ' + forged}).status_code == 401
 
 
 # Role checks: a viewer is logged in but not allowed, so the answer is 403, not 401.
