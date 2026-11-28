@@ -86,14 +86,14 @@ services:
     ports:
       - '9000:9000'
 
-  # ui:
-  #   build:
-  #     context: .
-  #     dockerfile: docker/ui.Dockerfile
-  #   ports:
-  #     - '8080:80'
-  #   depends_on:
-  #     - api
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    ports:
+      - '8080:80'
+    depends_on:
+      - api
 
 volumes:
   pgdata:
