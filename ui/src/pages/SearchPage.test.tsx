@@ -102,4 +102,22 @@ describe('SearchPage', () => {
     // Browse mode must not call the search route with an empty keyword.
     expect(search).not.toHaveBeenCalled()
   })
+
+  it('lists the removed documents of a site when "Show removed pages" is ticked', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    server.use(http.get(url('/documents'), ({ request }) => {
+      const status = new URL(request.url).searchParams.get('status')
+      const item = { id: 'doc-1', site_key: 'homebrew', url: 'https://x.test/old', status, title: status === 'removed' ? 'Old page' : 'Live page' }
+      return HttpResponse.json({ items: [item], total: 1, limit: 10, offset: 0 })
+    }))
+    renderApp('/search')
+    const user = userEvent.setup()
+    await screen.findByRole('option', { name: 'Homebrew' })
+    await user.selectOptions(screen.getByRole('combobox'), 'homebrew')
+    expect(await screen.findByRole('link', { name: 'Live page' })).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Show removed pages' }))
+    expect(await screen.findByRole('link', { name: 'Old page' })).toBeInTheDocument()
+    expect(screen.getByText('removed')).toBeInTheDocument()
+  })
 })

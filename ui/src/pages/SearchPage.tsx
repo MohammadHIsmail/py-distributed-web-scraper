@@ -19,8 +19,15 @@ export default function SearchPage() {
   const searching = query !== null && query.q !== ''
   const browsing = query !== null && query.q === '' && query.site !== ''
   const results = useSearch(searching ? query : null)
-  const documents = useDocuments(browsing ? query : null)
+  // Browse mode can list the documents whose pages have vanished from the site instead of the live ones.
+  const [showRemoved, setShowRemoved] = useState(false)
+  const documents = useDocuments(browsing ? query : null, showRemoved)
   const page = query?.page ?? 0
+  // Switching the list starts again from its first page.
+  const toggleRemoved = (value: boolean) => {
+    setShowRemoved(value)
+    setQuery(query && { ...query, page: 0 })
+  }
   // Changing the page keeps the keywords and the site.
   const goToPage = (next: number) => setQuery(query && { ...query, page: next })
   // The API sends one row more than a page; it only signals that a next page exists.
@@ -40,16 +47,33 @@ export default function SearchPage() {
           <Pagination page={page} hasNext={results.data.length > PAGE_SIZE} onPage={goToPage} />
         </>
       )}
+      {browsing && (
+        <label className='toggle'>
+          <input type='checkbox' checked={showRemoved} onChange={(e) => toggleRemoved(e.target.checked)} />
+          Show removed pages
+        </label>
+      )}
       {browsing && documents.data && (
         <>
-          {documents.data.items.length === 0 && <p>No documents for this site yet.</p>}
+          {documents.data.items.length === 0 && (
+            <p className='empty'>{showRemoved ? 'No removed documents for this site.' : 'No documents for this site yet.'}</p>
+          )}
           {documents.data.items.map((d) => (
             <article key={d.id}>
               <h2><Link to={ROUTES.document(d.id)}>{d.title ?? d.url}</Link></h2>
-              <small>{d.site_key} | {d.url}</small>
+              <div className='meta-line'>
+                <span className='badge'>{d.site_key}</span>
+                {d.status === 'removed' && <span className='badge failed'>removed</span>}
+                <span className='url'>{d.url}</span>
+              </div>
             </article>
           ))}
-          <Pagination page={page} hasNext={(page + 1) * PAGE_SIZE < documents.data.total} onPage={goToPage} />
+          <Pagination
+            page={page}
+            hasNext={(page + 1) * PAGE_SIZE < documents.data.total}
+            totalPages={Math.ceil(documents.data.total / PAGE_SIZE)}
+            onPage={goToPage}
+          />
         </>
       )}
     </main>

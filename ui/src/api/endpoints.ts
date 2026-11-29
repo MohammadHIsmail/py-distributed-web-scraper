@@ -34,8 +34,8 @@ export const searchDocuments = (q: string, site: string, page = 0) => {
 }
 
 // One page of a site's documents. This route returns a total, so no extra row is needed.
-export const getDocuments = (site: string, page = 0) => {
-  const params = new URLSearchParams({ site, limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) })
+export const getDocuments = (site: string, page = 0, status: 'active' | 'removed' = 'active') => {
+  const params = new URLSearchParams({ site, status, limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) })
   return request<DocumentList>('/documents?' + params.toString())
 }
 export const getDocument = (id: string) => request<DocumentDetail>('/documents/' + id)
