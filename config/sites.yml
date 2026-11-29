@@ -110,7 +110,29 @@ sites:
     allowed_hosts: [testserver]
     seeds:
       - http://testserver:9000/items?page=1
-      # ... one line per page up to page=24
+      - http://testserver:9000/items?page=2
+      - http://testserver:9000/items?page=3
+      - http://testserver:9000/items?page=4
+      - http://testserver:9000/items?page=5
+      - http://testserver:9000/items?page=6
+      - http://testserver:9000/items?page=7
+      - http://testserver:9000/items?page=8
+      - http://testserver:9000/items?page=9
+      - http://testserver:9000/items?page=10
+      - http://testserver:9000/items?page=11
+      - http://testserver:9000/items?page=12
+      - http://testserver:9000/items?page=13
+      - http://testserver:9000/items?page=14
+      - http://testserver:9000/items?page=15
+      - http://testserver:9000/items?page=16
+      - http://testserver:9000/items?page=17
+      - http://testserver:9000/items?page=18
+      - http://testserver:9000/items?page=19
+      - http://testserver:9000/items?page=20
+      - http://testserver:9000/items?page=21
+      - http://testserver:9000/items?page=22
+      - http://testserver:9000/items?page=23
+      - http://testserver:9000/items?page=24
     max_depth: 2
     max_pages: 1000
     url_include: [/items]

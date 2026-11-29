@@ -28,15 +28,15 @@ UI http://localhost:8080 | API docs http://localhost:8080/api/docs | RabbitMQ ht
 - Benchmark: python scripts/benchmark.py ; results in docs/benchmark/
 
 ## Benchmark results
-Local run on the `bench` test site (26 pages, 500 ms response delay, 3 runs per setting, per-site limit of 8 requests/s).
+Local run on the `bench` test site (624 pages: 24 listing pages and 600 items, 300 ms response delay, 3 runs per setting, per-site limit of 8 requests/s).
 
 | Workers | Seconds | Pages/min | Speedup | Efficiency |
 |--------:|--------:|----------:|--------:|-----------:|
-| 1 | 16.3 | 95.6 | 1.00 | 1.00 |
-| 2 | 8.2 | 189.2 | 1.99 | 1.00 |
-| 4 | 6.2 | 250.0 | 2.63 | 0.66 |
+| 1 | 205.7 | 182.0 | 1.00 | 1.00 |
+| 2 | 104.1 | 359.9 | 1.98 | 0.99 |
+| 4 | 90.6 | 413.1 | 2.27 | 0.57 |
 
-Scaling is close to linear up to 2 workers. At 4 workers efficiency drops to 0.66: the shared per-site limit of 8 requests/s caps throughput, and the runs are short (26 pages), so start-up time is a large share of the total. Chart: docs/benchmark/benchmark.png. Autoscaler scale-up and scale-down log: docs/benchmark/autoscaler-log.txt. A 150-document-per-site sample of the crawled data is in data/sample_export.jsonl.
+Scaling is almost perfectly linear from 1 to 2 workers (speedup 1.98). At 4 workers it flattens: 413 pages/min is about 6.9 requests/s, close to the shared per-site limit of 8 requests/s (480 pages/min), so extra workers wait for rate-limiter tokens instead of fetching. This is the intended behavior: the limit protects the target site, and it is shared by all workers. Chart: docs/benchmark/benchmark.png. Autoscaler scale-up and scale-down log: docs/benchmark/autoscaler-log.txt. A 150-document-per-site sample of the crawled data is in data/sample_export.jsonl.
 
 ## Compliance
 Summary: robots.txt is honored, a descriptive User-Agent with contact is sent, rates are limited per site, no logins or CAPTCHAs are bypassed. Details and evidence: docs/compliance/
