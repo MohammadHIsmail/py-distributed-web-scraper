@@ -7,8 +7,10 @@ export default function HealthSummary({ health }: Props) {
   if (!health) return <p>Loading status...</p>
   // queue_depth can be missing, so show n/a rather than a misleading 0.
   return (
-    <p>
-      Status: {health.status} | Queue length: {health.queue_depth ?? 'n/a'} | Active workers: {health.active_workers}
-    </p>
+    <div className='stats'>
+      <span className='stat'>Status: {health.status}</span>
+      <span className='stat'>Queue length: {health.queue_depth ?? 'n/a'}</span>
+      <span className='stat'>Active workers: {health.active_workers}</span>
+    </div>
   )
 }

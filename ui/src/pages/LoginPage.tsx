@@ -12,11 +12,12 @@ export default function LoginPage() {
     login.mutate({ email, password })
   }
   return (
-    <main>
+    <main className='auth'>
       <h1>Sign in</h1>
-      <form onSubmit={submit}>
-        <label>Email <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label>Password <input type='password' value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <p className='hint'>Scraper console</p>
+      <form onSubmit={submit} className='auth-card'>
+        <label>Email<input type='email' value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <label>Password<input type='password' value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
         <button type='submit' disabled={login.isPending}>Sign in</button>
       </form>
       {login.isError && <p role='alert'>{login.error.message}</p>}
