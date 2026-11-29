@@ -1,0 +1,34 @@
+Scenario: JavaScript rendering with the browser fetcher (Task 3.2)
+Date: 2026-11-29
+Setup: site local_js (fetch_mode: browser, rps 2, seed /js/1). Each /js/N page is an empty <div id=app> plus a script that
+  fills it after 300 ms with "JS page N" and "Rendered by script.", and a link to the next page (scraper/testserver/app.py).
+  A plain HTTP fetch would see no text and no next link, so any stored text proves the page was rendered in a browser.
+
+Commands:
+PS> $j = python scripts/ctl.py start local_js
+PS> python scripts/ctl.py wait $j
+running 5 / 6 {'done': 5, 'in_progress': 1}
+running 9 / 10 {'done': 9, 'in_progress': 1}
+running 13 / 14 {'done': 13, 'in_progress': 1}
+running 17 / 18 {'done': 17, 'in_progress': 1}
+completed 20 / 20 {'done': 20}
+
+Result:
+- All 20 pages (/js/1 to /js/20) were crawled and ended done. The crawler found each next page through the "Next" link,
+  which exists only after the script ran, so the links come from the rendered page.
+- The stored text contains the script output:
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT d.url, left(v.body_text, 80) AS body FROM documents d JOIN document_versions v ON v.id = d.current_version_id WHERE d.site_key = 'local_js' AND v.body_text ILIKE '%Rendered by script%' LIMIT 5"
+             url              |        body
+------------------------------+---------------------
+ http://testserver:9000/js/2  | JS page 2          +
+                              | Rendered by script.
+ http://testserver:9000/js/4  | JS page 4          +
+                              | Rendered by script.
+ http://testserver:9000/js/6  | JS page 6          +
+                              | Rendered by script.
+ http://testserver:9000/js/8  | JS page 8          +
+                              | Rendered by script.
+ http://testserver:9000/js/15 | JS page 15         +
+                              | Rendered by script.
+(5 rows)

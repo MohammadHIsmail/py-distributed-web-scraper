@@ -1,0 +1,53 @@
+Scenario: incremental re-crawl with an edited page, a deleted page and version history (Task 3.2, Task 1.4)
+Date: 2026-11-29
+Setup: local_test crawled in full mode first. Then, on the test server:
+  POST /admin/edit/7?text=Edited-for-evidence   (item 7 changed; a full crawl stored version 2)
+  POST /admin/delete/8                          (item 8 answers 404 and is no longer linked from the listing)
+  POST /admin/edit/7?text=Edited-again          (item 7 changed again)
+Then an incremental crawl: python scripts/ctl.py start local_test incremental
+
+Result:
+- 598 of 642 URLs answered 304 Not Modified (status unchanged). The worker log has 598 lines with "304 Not Modified" for the run,
+  so the conditional requests with ETag worked and unchanged pages cost no download and no new version.
+- Item 8 was re-checked because incremental mode queues every known active page. It answered 404 and was marked removed
+  (pages.status removed, removed_at 16:27:44). Its document is removed too and its one version is kept.
+- Item 7 changed, so a new version was stored. It now has 3 versions and the old ones are intact.
+- 39 URLs came back with 200 and went through the normal pipeline (status done); item 7 is one of them.
+- Note: a full crawl does not notice a deleted page, because the listing no longer links to it. Only incremental mode
+  finds it, since it re-checks every known page.
+
+Crawl status counts (SELECT status, count(*) FROM crawl_urls WHERE crawl_id = '$id4' GROUP BY status):
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |    39
+ rejected       |     1
+ removed        |     1
+ skipped_robots |     1
+ unchanged      |   598
+(6 rows)
+
+Pages:
+              url               | status  |          removed_at
+--------------------------------+---------+-------------------------------
+ http://testserver:9000/items/7 | active  |
+ http://testserver:9000/items/8 | removed | 2026-11-29 16:27:44.906328+00
+(2 rows)
+
+Documents and number of versions:
+              url               | status  | versions
+--------------------------------+---------+----------
+ http://testserver:9000/items/7 | active  |        3
+ http://testserver:9000/items/8 | removed |        1
+(2 rows)
+
+Version history of item 7:
+ version_number |                                body                                |          crawled_at
+----------------+--------------------------------------------------------------------+-------------------------------
+              1 | Item 7 | Original description of item 7. | Category 0 | price | 17 | 2026-11-29 16:01:41.842151+00
+              2 | Item 7 | Edited-for-evidence | Category 0 | price | 17             | 2026-11-29 16:24:00.631607+00
+              3 | Item 7 | Edited-again | Category 0 | price | 17                    | 2026-11-29 16:27:41.316145+00
+(3 rows)
+
+Count of "304 Not Modified" lines in the worker log (docker compose logs worker --since 15m):
+598

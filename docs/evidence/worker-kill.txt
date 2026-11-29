@@ -1,0 +1,72 @@
+Scenario: a worker is killed in the middle of a crawl (Task 3.2)
+Date: 2026-11-29
+Setup: 4 worker containers (docker compose up -d --scale worker=4), HTTP_TIMEOUT_S=5, MAX_ATTEMPTS=4, TEST_LATENCY_MS=0,
+       clean database, full crawl of the local_test site. About 5 seconds after the crawl started, one worker was killed:
+       docker kill (docker compose ps -q worker | Select-Object -First 1)
+Output below starts at the kill (the first line is the killed container's id).
+
+Result:
+- The crawl still completed: 642 of 642 URLs reached a final status.
+- No URL is left pending or in_progress.
+- 638 done, 2 dead (/always-fail and /hang, which the test server fails on purpose; both used all 4 attempts),
+  1 rejected, 1 skipped_robots.
+- Redelivered jobs have attempts above 1. Besides the deliberate test-server cases (/throttle, /flaky, /always-fail, /hang),
+  /items/120 was attempted twice, which is consistent with the job that was in progress on the killed worker.
+- No document has more than one version after this first crawl, so the redelivery created no duplicates.
+
+----- output -----
+docker kill (docker compose ps -q worker | Select-Object -First 1)
+00e5893fa7852a25c20b0c1b62989879e15821c6fe1b5b3ec353a11a56a2bc60
+PS> python scripts/ctl.py wait $id
+running 229 / 642 {'done': 227, 'in_progress': 3, 'pending': 410, 'rejected': 1, 'skipped_robots': 1}
+running 260 / 642 {'done': 258, 'in_progress': 3, 'pending': 379, 'rejected': 1, 'skipped_robots': 1}
+running 292 / 642 {'done': 290, 'in_progress': 3, 'pending': 347, 'rejected': 1, 'skipped_robots': 1}
+running 323 / 642 {'done': 321, 'in_progress': 3, 'pending': 316, 'rejected': 1, 'skipped_robots': 1}
+running 354 / 642 {'done': 352, 'in_progress': 3, 'pending': 285, 'rejected': 1, 'skipped_robots': 1}
+running 384 / 642 {'done': 382, 'in_progress': 3, 'pending': 255, 'rejected': 1, 'skipped_robots': 1}
+running 417 / 642 {'done': 415, 'in_progress': 2, 'pending': 223, 'rejected': 1, 'skipped_robots': 1}
+running 448 / 642 {'done': 446, 'in_progress': 2, 'pending': 192, 'rejected': 1, 'skipped_robots': 1}
+running 480 / 642 {'done': 478, 'in_progress': 3, 'pending': 159, 'rejected': 1, 'skipped_robots': 1}
+running 511 / 642 {'done': 509, 'in_progress': 2, 'pending': 129, 'rejected': 1, 'skipped_robots': 1}
+running 543 / 642 {'done': 541, 'in_progress': 3, 'pending': 96, 'rejected': 1, 'skipped_robots': 1}
+running 576 / 642 {'done': 574, 'in_progress': 3, 'pending': 63, 'rejected': 1, 'skipped_robots': 1}
+running 609 / 642 {'done': 607, 'in_progress': 2, 'pending': 31, 'rejected': 1, 'skipped_robots': 1}
+running 634 / 642 {'done': 632, 'in_progress': 3, 'pending': 5, 'rejected': 1, 'skipped_robots': 1}
+running 634 / 642 {'done': 632, 'in_progress': 3, 'pending': 5, 'rejected': 1, 'skipped_robots': 1}
+running 638 / 642 {'done': 636, 'in_progress': 1, 'pending': 3, 'rejected': 1, 'skipped_robots': 1}
+running 640 / 642 {'done': 638, 'in_progress': 1, 'pending': 1, 'rejected': 1, 'skipped_robots': 1}
+running 640 / 642 {'done': 638, 'pending': 2, 'rejected': 1, 'skipped_robots': 1}
+running 640 / 642 {'done': 638, 'pending': 2, 'rejected': 1, 'skipped_robots': 1}
+running 640 / 642 {'done': 638, 'in_progress': 1, 'pending': 1, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'in_progress': 1, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'pending': 1, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'in_progress': 1, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'in_progress': 1, 'rejected': 1, 'skipped_robots': 1}
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT status, count(*) FROM crawl_urls WHERE crawl_id = '$id' GROUP BY status"
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |   638
+ rejected       |     1
+ skipped_robots |     1
+(4 rows)
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT url, attempts FROM crawl_urls WHERE crawl_id = '$id' AND attempts > 1"
+                url                 | attempts
+------------------------------------+----------
+ http://testserver:9000/throttle/7  |        2
+ http://testserver:9000/throttle/8  |        3
+ http://testserver:9000/flaky/1     |        3
+ http://testserver:9000/flaky/2     |        3
+ http://testserver:9000/always-fail |        4
+ http://testserver:9000/hang        |        4
+ http://testserver:9000/items/120   |        2
+ http://testserver:9000/throttle/1  |        2
+ http://testserver:9000/flaky/3     |        3
+(9 rows)
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT d.url, count(*) FROM document_versions v JOIN documents d ON d.id = v.document_id GROUP BY d.url HAVING count(*) > 1"
+ url | count
+-----+-------
+(0 rows)

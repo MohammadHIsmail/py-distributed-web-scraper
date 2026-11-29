@@ -1,0 +1,21 @@
+Scenario: shared per-domain rate limit across several workers (Task 3.2)
+Date: 2026-11-29
+Setup: 4 workers, local_test crawl. config/sites.yml sets rps: 20 for local_test.
+  The test server counts every request it receives and reports the highest number of requests in any one second.
+
+Commands:
+PS> curl.exe -X POST http://localhost:9000/admin/reset
+{"ok":true}
+PS> $id = python scripts/ctl.py start local_test
+PS> python scripts/ctl.py wait $id
+...
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+PS> curl.exe http://localhost:9000/admin/stats
+{"total_requests":657,"max_requests_in_any_second":18}
+
+Result:
+- The test server received 657 requests in total (pages, robots.txt, retries).
+- In the busiest single second it received 18 requests from the 4 workers together. The limit is 20 per second
+  for the site, so the workers stayed under it. The token bucket is shared through Redis; without sharing,
+  4 workers would each send up to 20 requests per second.
+- The 2 dead jobs are the deliberate failure URLs of the test server (/hang and /always-fail); see dead-letter-and-retry.txt.

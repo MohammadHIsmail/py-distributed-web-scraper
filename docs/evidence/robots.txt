@@ -1,0 +1,17 @@
+Scenario: robots.txt is respected (Task 3.2)
+Date: 2026-11-29
+Setup: local_test crawl. The test server's robots.txt disallows /private/ and the site links to /private/secret.
+
+Command:
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT url, status FROM crawl_urls WHERE crawl_id = '$id' AND status = 'skipped_robots'"
+                  url                  |     status
+---------------------------------------+----------------
+ http://testserver:9000/private/secret | skipped_robots
+(1 row)
+
+Crawl summary from the same run:
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+
+Result:
+- /private/secret was found as a link but marked skipped_robots, and the status counts show exactly 1 skipped_robots URL.
+- The page was not fetched. The worker only requested robots.txt for the host and then skipped the URL.
