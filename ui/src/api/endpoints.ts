@@ -1,4 +1,5 @@
 import type { CrawlMode } from '../constants/config'
+import { PAGE_SIZE } from '../constants/config'
 import { request } from './client'
 import type {
   Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentVersion, Health, Me, RawPage,
@@ -24,9 +25,13 @@ export const startCrawl = (siteKey: string, mode: CrawlMode) =>
 export const getDeadLetters = () => request<DeadLetter[]>('/dlq')
 export const retryDeadLetter = (id: number) => request<{ ok: boolean }>('/dlq/' + id + '/retry', post())
 
-// The site filter is left out of the URL when no site is chosen.
-export const searchDocuments = (q: string, site: string) =>
-  request<SearchHit[]>('/search?' + new URLSearchParams(site ? { q, site } : { q }).toString())
+// limit is PAGE_SIZE + 1 on purpose: the extra row only tells the screen that a next page exists.
+export const searchDocuments = (q: string, site: string, page = 0) => {
+  const params = new URLSearchParams({ q, limit: String(PAGE_SIZE + 1), offset: String(page * PAGE_SIZE) })
+  // The site filter is left out of the URL when no site is chosen.
+  if (site) params.set('site', site)
+  return request<SearchHit[]>('/search?' + params.toString())
+}
 
 export const getDocument = (id: string) => request<DocumentDetail>('/documents/' + id)
 export const getVersions = (id: string) => request<VersionSummary[]>('/documents/' + id + '/versions')

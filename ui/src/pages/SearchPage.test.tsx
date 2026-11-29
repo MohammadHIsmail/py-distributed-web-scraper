@@ -37,4 +37,41 @@ describe('SearchPage', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }))
     expect(await screen.findByText('No results.')).toBeInTheDocument()
   })
+
+  it('searches again when the site changes, without pressing Search', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    const sitesSeen: (string | null)[] = []
+    server.use(http.get(url('/search'), ({ request }) => {
+      // Record the site parameter of every request so the test can check the second one.
+      sitesSeen.push(new URL(request.url).searchParams.get('site'))
+      return HttpResponse.json([])
+    }))
+    renderApp('/search')
+    const user = userEvent.setup()
+    await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    await user.selectOptions(await screen.findByRole('combobox'), 'homebrew')
+    await screen.findByText('No results.')
+    expect(sitesSeen).toEqual([null, 'homebrew'])
+  })
+
+  it('shows a next page only when the API returned more than one page', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [])
+    // 11 hits: PAGE_SIZE (10) shown plus the one extra row that means 'there is more'.
+    const many = Array.from({ length: 11 }, (_, i) => ({ ...hit, id: 'doc-' + i, title: 'Result ' + i }))
+    server.use(http.get(url('/search'), ({ request }) => {
+      const offset = new URL(request.url).searchParams.get('offset')
+      return HttpResponse.json(offset === '0' ? many : [])
+    }))
+    renderApp('/search')
+    const user = userEvent.setup()
+    await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(await screen.findByText('Result 9')).toBeInTheDocument()
+    expect(screen.queryByText('Result 10')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('No results.')).toBeInTheDocument()
+  })
 })
