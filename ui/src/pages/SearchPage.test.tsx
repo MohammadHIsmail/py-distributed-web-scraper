@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mockGet, mockLoggedIn, url, VIEWER } from '../test/mockApi'
 import { renderApp } from '../test/renderApp'
 import { server } from '../test/server'
@@ -51,7 +51,8 @@ describe('SearchPage', () => {
     const user = userEvent.setup()
     await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
     await user.click(screen.getByRole('button', { name: 'Search' }))
-    await user.selectOptions(await screen.findByRole('combobox'), 'homebrew')
+    await screen.findByRole('option', { name: 'Homebrew' })
+    await user.selectOptions(screen.getByRole('combobox'), 'homebrew')
     await screen.findByText('No results.')
     expect(sitesSeen).toEqual([null, 'homebrew'])
   })
@@ -73,5 +74,32 @@ describe('SearchPage', () => {
     expect(screen.queryByText('Result 10')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('No results.')).toBeInTheDocument()
+  })
+
+  it('lists a site without keywords', async () => {
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    const search = vi.fn()
+    server.use(
+      http.get(url('/search'), () => { search(); return HttpResponse.json([]) }),
+      http.get(url('/documents'), ({ request }) => {
+        const site = new URL(request.url).searchParams.get('site')
+        return HttpResponse.json({
+          items: site === 'homebrew'
+            ? [{ id: 'doc-9', site_key: 'homebrew', url: 'https://x.test/jq', status: 'active', title: 'jq' }]
+            : [],
+          total: 1, limit: 10, offset: 0,
+        })
+      }),
+    )
+    renderApp('/search')
+    const user = userEvent.setup()
+    // The dropdown exists before the sites arrive, so wait until the option is there.
+    await screen.findByRole('option', { name: 'Homebrew' })
+    await user.selectOptions(screen.getByRole('combobox'), 'homebrew')
+    const link = await screen.findByRole('link', { name: 'jq' })
+    expect(link).toHaveAttribute('href', '/documents/doc-9')
+    // Browse mode must not call the search route with an empty keyword.
+    expect(search).not.toHaveBeenCalled()
   })
 })

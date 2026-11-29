@@ -9,8 +9,8 @@ export default function SearchForm({ sites, onSearch }: Props) {
   const [q, setQ] = useState('')
   const [site, setSite] = useState('')
   function run(nextSite: string) {
-    // Ignore blank searches rather than send a pointless request.
-    if (q.trim()) onSearch({ q: q.trim(), site: nextSite, page: 0 })
+    // Keywords, or only a site (browse mode), are enough to run; both empty means there is nothing to ask for.
+    if (q.trim() || nextSite) onSearch({ q: q.trim(), site: nextSite, page: 0 })
   }
   function submit(event: SubmitEvent<HTMLFormElement>) {
     // Stop the browser's full page reload; the search runs through the query hook instead.

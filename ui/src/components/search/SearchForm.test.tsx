@@ -28,11 +28,12 @@ describe('SearchForm', () => {
     expect(onSearch).toHaveBeenCalledWith({ q: 'sort', site: 'homebrew', page: 0 })
   })
 
-  it('does not search on a site change while the keywords are empty', async () => {
+  it('browses a site when it is chosen without keywords', async () => {
     const onSearch = vi.fn()
     render(<SearchForm sites={sites} onSearch={onSearch} />)
     await userEvent.setup().selectOptions(screen.getByRole('combobox'), 'homebrew')
-    expect(onSearch).not.toHaveBeenCalled()
+    // An empty q with a site is browse mode; the page decides what to show.
+    expect(onSearch).toHaveBeenCalledWith({ q: '', site: 'homebrew', page: 0 })
   })
 
   it('does not search for an empty query', async () => {

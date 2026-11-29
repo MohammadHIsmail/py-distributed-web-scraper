@@ -2,7 +2,7 @@ import type { CrawlMode } from '../constants/config'
 import { PAGE_SIZE } from '../constants/config'
 import { request } from './client'
 import type {
-  Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentVersion, Health, Me, RawPage,
+  Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentList, DocumentVersion, Health, Me, RawPage,
   SearchHit, Site, VersionSummary,
 } from './types'
 
@@ -33,6 +33,11 @@ export const searchDocuments = (q: string, site: string, page = 0) => {
   return request<SearchHit[]>('/search?' + params.toString())
 }
 
+// One page of a site's documents. This route returns a total, so no extra row is needed.
+export const getDocuments = (site: string, page = 0) => {
+  const params = new URLSearchParams({ site, limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) })
+  return request<DocumentList>('/documents?' + params.toString())
+}
 export const getDocument = (id: string) => request<DocumentDetail>('/documents/' + id)
 export const getVersions = (id: string) => request<VersionSummary[]>('/documents/' + id + '/versions')
 export const getVersion = (id: string, number: number) =>

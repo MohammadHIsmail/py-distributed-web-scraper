@@ -20,6 +20,15 @@ export type DeadLetter = {
   status: string
 }
 
+export type DocumentSummary = {
+  id: string
+  site_key: string
+  url: string
+  status: string
+  // title is null when a document has no stored version yet
+  title: string | null
+}
+export type DocumentList = { items: DocumentSummary[]; total: number; limit: number; offset: number }
 export type SearchHit = { id: string; site_key: string; url: string; title: string; snippet: string }
 
 // One content block of a document; which of the data fields exist depends on its type.
