@@ -14,7 +14,25 @@ describe('SearchForm', () => {
     await user.type(screen.getByPlaceholderText('Keywords'), '  sort  ')
     await user.selectOptions(screen.getByRole('combobox'), 'homebrew')
     await user.click(screen.getByRole('button', { name: 'Search' }))
-    expect(onSearch).toHaveBeenCalledWith({ q: 'sort', site: 'homebrew' })
+    expect(onSearch).toHaveBeenLastCalledWith({ q: 'sort', site: 'homebrew', page: 0 })
+  })
+
+  it('searches again when the site changes', async () => {
+    const onSearch = vi.fn()
+    render(<SearchForm sites={sites} onSearch={onSearch} />)
+    const user = userEvent.setup()
+    await user.type(screen.getByPlaceholderText('Keywords'), 'sort')
+    await user.selectOptions(screen.getByRole('combobox'), 'homebrew')
+    // No click on Search: changing the dropdown alone runs the search with the same keywords.
+    expect(onSearch).toHaveBeenCalledTimes(1)
+    expect(onSearch).toHaveBeenCalledWith({ q: 'sort', site: 'homebrew', page: 0 })
+  })
+
+  it('does not search on a site change while the keywords are empty', async () => {
+    const onSearch = vi.fn()
+    render(<SearchForm sites={sites} onSearch={onSearch} />)
+    await userEvent.setup().selectOptions(screen.getByRole('combobox'), 'homebrew')
+    expect(onSearch).not.toHaveBeenCalled()
   })
 
   it('does not search for an empty query', async () => {

@@ -8,16 +8,21 @@ type Props = { sites: Site[]; onSearch: (query: SearchQuery) => void }
 export default function SearchForm({ sites, onSearch }: Props) {
   const [q, setQ] = useState('')
   const [site, setSite] = useState('')
+  function run(nextSite: string) {
+    // Ignore blank searches rather than send a pointless request.
+    if (q.trim()) onSearch({ q: q.trim(), site: nextSite, page: 0 })
+  }
   function submit(event: SubmitEvent<HTMLFormElement>) {
     // Stop the browser's full page reload; the search runs through the query hook instead.
     event.preventDefault()
-    // Ignore blank searches rather than send a pointless request.
-    if (q.trim()) onSearch({ q: q.trim(), site })
+    run(site)
   }
   return (
     <form onSubmit={submit}>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Keywords' />
-      <select value={site} onChange={(e) => setSite(e.target.value)}>
+      {/* Remember the new site and search again at once. The new value is passed in because the
+          'site' state variable only updates after this handler returns. */}
+      <select value={site} onChange={(e) => { setSite(e.target.value); run(e.target.value) }}>
         <option value=''>All sites</option>
         {sites.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
       </select>
