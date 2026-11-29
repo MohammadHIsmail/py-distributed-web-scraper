@@ -22,7 +22,7 @@ export default function DocumentPage() {
     <main>
       <AppNav />
       <h1>{shown.title} {doc.data.status === 'removed' && <em>(removed)</em>}</h1>
-      <p>
+      <p className='meta'>
         Site: {doc.data.site} | Version {shown.version_number} | Source:{' '}
         <a href={doc.data.url} target='_blank' rel='noopener noreferrer'>{doc.data.url}</a>
       </p>

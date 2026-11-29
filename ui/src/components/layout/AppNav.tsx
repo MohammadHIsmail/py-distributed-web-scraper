@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 import { useLogout } from '../../hooks/useLogout'
 import { useMe } from '../../hooks/useMe'
@@ -8,9 +8,15 @@ export default function AppNav() {
   const me = useMe().data
   const logout = useLogout()
   return (
-    <nav>
-      <Link to={ROUTES.dashboard}>Dashboard</Link> | <Link to={ROUTES.search}>Search</Link> | {me?.email} ({me?.role}){' '}
-      <button onClick={() => logout.mutate()}>Sign out</button>
+    <nav className='app-nav'>
+      <span className='brand'>Scraper console</span>
+      <div className='nav-links'>
+        {/* NavLink adds the 'active' class to the link of the page that is open. */}
+        <NavLink to={ROUTES.dashboard}>Dashboard</NavLink>
+        <NavLink to={ROUTES.search}>Search</NavLink>
+      </div>
+      <span className='nav-user'>{me?.email} ({me?.role})</span>
+      <button className='secondary small' onClick={() => logout.mutate()}>Sign out</button>
     </nav>
   )
 }

@@ -21,10 +21,14 @@ export default function DashboardPage() {
       <h1>Dashboard</h1>
       <HealthSummary health={health.data} />
       {isAdmin && <StartCrawlForm />}
-      <h2>Crawls</h2>
-      <CrawlList crawls={crawls.data} />
-      <h2>Recent errors (latest crawl)</h2>
-      <ErrorList errors={detail.data?.errors ?? []} />
+      <section className='panel'>
+        <h2>Crawls</h2>
+        <CrawlList crawls={crawls.data} />
+      </section>
+      <section className='panel'>
+        <h2>Recent errors (latest crawl)</h2>
+        <ErrorList errors={detail.data?.errors ?? []} />
+      </section>
       {isAdmin && <DeadLetterTable />}
     </main>
   )

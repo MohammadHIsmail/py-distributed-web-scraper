@@ -12,8 +12,9 @@ export default function StartCrawlForm() {
   const [mode, setMode] = useState<CrawlMode>('full')
   // Start stays disabled until a site is chosen and while a request is in flight, to stop double submits.
   return (
-    <section>
+    <section className='panel'>
       <h2>Start a crawl</h2>
+      <div className='toolbar'>
       <select value={siteKey} onChange={(e) => setSiteKey(e.target.value)}>
         <option value=''>Choose a site</option>
         {sites.data?.map((site) => <option key={site.key} value={site.key}>{site.name}</option>)}
@@ -22,6 +23,7 @@ export default function StartCrawlForm() {
         {CRAWL_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
       </select>
       <button disabled={!siteKey || start.isPending} onClick={() => start.mutate({ siteKey, mode })}>Start</button>
+      </div>
       {start.isError && <p role='alert'>{start.error.message}</p>}
     </section>
   )
