@@ -1,4 +1,4 @@
-﻿Run with jobs_per_worker=5 (demo setting; production default is 50), bench crawl of 26 pages, 2026-11-29
+Run with jobs_per_worker=5 (demo setting; production default is 50), bench crawl of 26 pages, 2026-11-29
 
 python scripts/autoscaler.py
 [+] up 8/8
