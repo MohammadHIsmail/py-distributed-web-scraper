@@ -1,0 +1,26 @@
+Scenario: throttling, the server answers 429 with Retry-After (Task 3.2)
+Date: 2026-11-29
+Setup: 4 workers, local_test crawl. The test server answers /throttle/N with 429 and Retry-After: 3 for every third request.
+Log lines are copied from `docker compose logs worker`; compose interleaves containers, so the lines are not in time order.
+
+Result:
+- Each 429 produced a retry with a delay of 3.5 to 3.95 seconds, never below the 3 seconds in Retry-After (the delay is Retry-After plus jitter).
+- /throttle/8 was throttled twice and then answered 200 (3 attempts); /throttle/7 and /throttle/1 were throttled once and then succeeded (2 attempts each).
+- None of the throttled pages was lost: no /throttle URL is dead or in the dead-letter queue.
+
+Worker log, requests:
+worker-2  | [2026-11-29 16:01:32,176: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/throttle/8 "HTTP/1.1 429 Too Many Requests"
+worker-4  | [2026-11-29 16:01:35,423: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/throttle/7 "HTTP/1.1 429 Too Many Requests"
+worker-4  | [2026-11-29 16:02:16,545: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/throttle/8 "HTTP/1.1 429 Too Many Requests"
+worker-3  | [2026-11-29 16:02:19,726: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/throttle/7 "HTTP/1.1 200 OK"
+worker-2  | [2026-11-29 16:02:20,384: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/throttle/8 "HTTP/1.1 200 OK"
+
+Worker log, retries scheduled after a 429:
+[2026-11-29 16:01:29,057: INFO/ForkPoolWorker-1] Task crawl.process_url[f9993619-71f1-4196-a5eb-1b528232d71b] retry: Retry in 3.515101013626382s: RetryableError('HTTP 429')
+[2026-11-29 16:01:32,189: INFO/ForkPoolWorker-1] Task crawl.process_url[ac799512-e18b-41b5-88af-05355f953cde] retry: Retry in 3.9539638438085656s: RetryableError('HTTP 429')
+[2026-11-29 16:02:16,556: INFO/ForkPoolWorker-1] Task crawl.process_url[ac799512-e18b-41b5-88af-05355f953cde] retry: Retry in 3.8253590535700956s: RetryableError('HTTP 429')
+
+Attempts recorded in crawl_urls (from the worker-kill run of the same crawl):
+ http://testserver:9000/throttle/7 | 2
+ http://testserver:9000/throttle/8 | 3
+ http://testserver:9000/throttle/1 | 2

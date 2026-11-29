@@ -1,0 +1,54 @@
+Scenario: RabbitMQ is restarted in the middle of a crawl (Task 3.2)
+Date: 2026-11-29
+Setup: 4 workers, local_test crawl, test server reset before the start. About 15 seconds after the start:
+  docker compose restart rabbitmq
+
+Result:
+- The workers lost the broker at 16:31:23 ("Connection to broker lost", ConnectionResetError). They retried the
+  connection every 2, 4, 6 and 8 seconds (attempts 1 to 4 of 100) and reconnected at 16:31:43, about 20 seconds later.
+- During the outage the crawl stood still at 197 / 642 (pending 445, nothing in progress). It continued by itself after the
+  reconnect, and nobody had to restart a worker or the crawl.
+- The crawl ended completed 642 / 642 with the same outcome as the runs without a restart: 638 done, 1 rejected,
+  1 skipped_robots and 2 dead (the deliberate /hang and /always-fail URLs).
+- No duplicates and no lost pages: 639 pages rows and 639 distinct url_hash values, and 639 fetches rows for 639 distinct pages.
+  The jobs that were in flight when the broker stopped were redelivered (acks_late) and the idempotent writes did not duplicate them.
+
+Final output of the run:
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT status, count(*) FROM crawl_urls WHERE crawl_id = '$id' GROUP BY status ORDER BY status"
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |   638
+ rejected       |     1
+ skipped_robots |     1
+(4 rows)
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT count(*) AS pages, count(DISTINCT url_hash) AS distinct_pages FROM pages WHERE site_key = 'local_test'"
+ pages | distinct_pages
+-------+----------------
+   639 |            639
+(1 row)
+
+PS> docker compose exec -T postgres psql -U scraper -d scraper -c "SELECT count(*) AS fetches, count(DISTINCT page_id) AS distinct_pages FROM fetches WHERE crawl_id = '$id'"
+ fetches | distinct_pages
+---------+----------------
+     639 |            639
+(1 row)
+
+Progress while the broker was down (one line per poll of ctl.py wait):
+running 197 / 642 {'rejected': 1, 'skipped_robots': 1, 'pending': 445, 'done': 195}    (the same line, 8 polls in a row)
+running 225 / 642 {'rejected': 1, 'skipped_robots': 1, 'in_progress': 4, 'pending': 413, 'done': 223}    (work continues)
+
+Worker log (docker compose logs worker; lines from the 4 workers are interleaved):
+[2026-11-29 16:31:23,310: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection... (ConnectionResetError(104, 'Connection reset by peer'))
+Trying again in 2.00 seconds... (1/100)
+Trying again in 4.00 seconds... (2/100)
+Trying again in 6.00 seconds... (3/100)
+Trying again in 8.00 seconds... (4/100)
+[2026-11-29 16:31:43,333: INFO/MainProcess] Connected to amqp://scraper:**@rabbitmq:5672//
+
+RabbitMQ log, connections accepted again after the restart:
+2026-11-29 16:31:43.353718+00:00 [info] <0.883.0> accepting AMQP connection <0.883.0> (172.18.0.10:49356 -> 172.18.0.5:5672)
+2026-11-29 16:31:43.355539+00:00 [info] <0.886.0> accepting AMQP connection <0.886.0> (172.18.0.11:41328 -> 172.18.0.5:5672)

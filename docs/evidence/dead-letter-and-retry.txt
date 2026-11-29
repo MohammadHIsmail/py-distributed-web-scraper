@@ -1,0 +1,35 @@
+Scenario: a URL that always fails, the dead-letter queue and the admin retry (Task 3.2)
+Date: 2026-11-29
+Setup: 4 workers, MAX_ATTEMPTS=4. /always-fail answers 503 every time.
+
+Result:
+- After 4 attempts (MAX_ATTEMPTS) /always-fail and /hang were written to dead_letter_jobs with their last error and attempt count.
+- The admin retry (python scripts/ctl.py retry 1) reset the job to 0 attempts and queued it again: dead_letter_jobs row 1 shows
+  retried_at 16:10:32 and failed_at 16:10:39, later than the retry.
+- The job failed again: the worker log shows four more requests to /always-fail between 16:10:32 and 16:10:39, each 503,
+  and the job returned to the dead-letter queue. The log also shows an earlier round of four attempts at 16:09:04 to 16:09:08.
+
+Dead-letter queue after the crawl:
+ id |                url                 | attempts |               last_error               | status
+----+------------------------------------+----------+----------------------------------------+--------
+  1 | http://testserver:9000/always-fail |        4 | RetryableError: HTTP 503               | open
+  2 | http://testserver:9000/hang        |        4 | RetryableError: ReadTimeout: timed out | open
+
+Admin retry:
+PS> python scripts/ctl.py retry 1
+{'ok': True}
+
+Dead-letter queue afterwards (SELECT id, url, status, attempts, retried_at, failed_at FROM dead_letter_jobs ORDER BY id):
+ id |                url                 | status | attempts |          retried_at           |           failed_at
+----+------------------------------------+--------+----------+-------------------------------+-------------------------------
+  1 | http://testserver:9000/always-fail | open   |        4 | 2026-11-29 16:10:32.216769+00 | 2026-11-29 16:10:39.13629+00
+  2 | http://testserver:9000/hang        | open   |        4 |                               | 2026-11-29 16:02:38.639961+00
+
+Worker log after the retry (four attempts, then dead-lettered again):
+[2026-11-29 16:10:32,233: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/always-fail "HTTP/1.1 503 Service Unavailable"
+[2026-11-29 16:10:32,247: INFO/ForkPoolWorker-1] Task crawl.process_url[a95bb58b-35a9-4a56-a516-ddc546f6b636] retry: Retry in 0.5052565316845705s: RetryableError('HTTP 503')
+[2026-11-29 16:10:32,752: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/always-fail "HTTP/1.1 503 Service Unavailable"
+[2026-11-29 16:10:32,762: INFO/ForkPoolWorker-1] Task crawl.process_url[a95bb58b-35a9-4a56-a516-ddc546f6b636] retry: Retry in 3.3725018677752043s: RetryableError('HTTP 503')
+[2026-11-29 16:10:36,140: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/always-fail "HTTP/1.1 503 Service Unavailable"
+[2026-11-29 16:10:36,150: INFO/ForkPoolWorker-1] Task crawl.process_url[a95bb58b-35a9-4a56-a516-ddc546f6b636] retry: Retry in 2.9755203729753976s: RetryableError('HTTP 503')
+[2026-11-29 16:10:39,133: INFO/ForkPoolWorker-1] HTTP Request: GET http://testserver:9000/always-fail "HTTP/1.1 503 Service Unavailable"
