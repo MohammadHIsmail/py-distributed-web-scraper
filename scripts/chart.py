@@ -1,5 +1,6 @@
 import csv
 from collections import defaultdict
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
@@ -24,4 +25,6 @@ ax.plot(labels, ideal, color='red', marker='o', label='ideal linear speedup')
 ax.set_xlabel('workers')
 ax.set_ylabel('pages per minute')
 ax.legend()
-fig.savefig('docs/benchmark.png', dpi=150)
+# Save next to the CSV and summary; create the folder first if it is missing.
+Path('docs/benchmark').mkdir(parents=True, exist_ok=True)
+fig.savefig('docs/benchmark/benchmark.png', dpi=150)
