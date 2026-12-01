@@ -1,0 +1,31 @@
+Scenario: the crawl queue is emptied while a crawl is running (all queued messages lost), then the unfinished URLs
+are re-queued from PostgreSQL with: python scripts/ctl.py requeue <crawl_id> 20
+Date: 2026-12-01 (local time EET)
+Setup: branch fix/rabbitmq-data-volume, clean start, 1 worker, local_test crawl, test server reset before the start.
+The loss is simulated with: docker compose exec -T rabbitmq rabbitmqctl purge_queue crawl
+
+What the requeue does: it finds the URLs of a running crawl that are still pending or in progress and have not been
+updated for N seconds (here 20), and publishes them again. URLs younger than N seconds are left alone, so URLs that
+are still in the queue or being processed are not published twice.
+
+Run 1: the queue was purged a few seconds after the start. The crawl had already registered all 642 URLs, but only
+265 of them were older than 20 seconds, so only those were re-queued.
+  python scripts/ctl.py requeue $id 20
+  {'requeued': 265}
+The crawl then processed them and stopped at 292 / 642 with 350 URLs pending and an empty queue (642 - 292 = 350):
+  running 292 / 642 {'dead': 2, 'done': 288, 'pending': 350, 'rejected': 1, 'skipped_robots': 1}   (unchanged for minutes)
+These 350 were younger than 20 seconds when the command ran, so they were skipped.
+
+Run 2: the same command, some time later, when all 350 were older than 20 seconds.
+  python scripts/ctl.py requeue $id 20
+  {'requeued': 350}
+  python scripts/ctl.py wait $id
+  running 358 / 642 {'dead': 2, 'done': 354, 'in_progress': 1, 'pending': 283, 'rejected': 1, 'skipped_robots': 1}
+  running 437 / 642 {'dead': 2, 'done': 433, 'in_progress': 1, 'pending': 204, 'rejected': 1, 'skipped_robots': 1}
+  running 541 / 642 {'dead': 2, 'done': 537, 'in_progress': 1, 'pending': 100, 'rejected': 1, 'skipped_robots': 1}
+  running 621 / 642 {'dead': 2, 'done': 617, 'in_progress': 1, 'pending': 20, 'rejected': 1, 'skipped_robots': 1}
+  completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+
+Result: after losing the whole queue, every unfinished URL was recovered from the database and the crawl completed with
+the same split as an uninterrupted run (the 2 dead URLs are the deliberate /hang and /always-fail).
+Note: if the command is run too soon after the loss, run it again after N seconds; nothing is lost in between.
