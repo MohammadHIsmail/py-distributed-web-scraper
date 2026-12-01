@@ -30,18 +30,23 @@ DB_RETRIES = 8
 # limited by our attempt counter in the database, which survives worker restarts.
 @app.task(bind=True, name='crawl.process_url', max_retries=None)
 def process_url(self, crawl_id: str, url: str, depth: int) -> None:
-    # RabbitMQ flags a job as redelivered when its previous worker died before acknowledging it.
-    redelivered = bool((self.request.delivery_info or {}).get('redelivered'))
-    # begin() counts this attempt in PostgreSQL and returns None if the URL already finished.
     try:
-        attempts = state.begin(crawl_id, url)
+        _process(self, crawl_id, url, depth)
     except DB_UNAVAILABLE as exc:
-        # The database was unreachable, so nothing was counted yet. Put the job back on the queue instead of
-        # losing it: Celery acknowledges a task that fails with an unexpected error, and the URL would stay
-        # 'pending' for ever. This does not use up one of the URL's attempts.
+        # The database was unreachable, at the start of the job or while it was running (the failure
+        # handling needs the database too). Put the job back on the queue instead of losing it: Celery
+        # acknowledges a task that fails with an unexpected error, and the URL would stay 'in_progress'
+        # for ever. The next try claims the URL again, because begin() accepts 'in_progress' rows.
         raise self.retry(
             countdown=min(60, 5 * 2**self.request.retries), exc=exc, max_retries=DB_RETRIES
         ) from exc
+
+
+def _process(self, crawl_id: str, url: str, depth: int) -> None:
+    # RabbitMQ flags a job as redelivered when its previous worker died before acknowledging it.
+    redelivered = bool((self.request.delivery_info or {}).get('redelivered'))
+    # begin() counts this attempt in PostgreSQL and returns None if the URL already finished.
+    attempts = state.begin(crawl_id, url)
     if attempts is None:  # already finished earlier: duplicate or redelivered job
         state.after_job(crawl_id)
         return
@@ -53,6 +58,9 @@ def process_url(self, crawl_id: str, url: str, depth: int) -> None:
         pipeline.run(crawl_id, url, depth, redelivered)
     except PermanentRejection as exc:  # a 403, a schema failure: retrying cannot help
         state.set_status(crawl_id, url, 'rejected', str(exc))
+    except DB_UNAVAILABLE:
+        # Not the page's fault, so it does not count as a failed attempt; process_url puts the job back.
+        raise
     # Any other error is retried with exponential backoff until max_attempts, then dead-lettered.
     except Exception as exc:
         message = f'{type(exc).__name__}: {exc}'
