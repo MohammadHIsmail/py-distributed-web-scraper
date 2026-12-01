@@ -9,19 +9,31 @@ See docs/architecture.md (Mermaid diagrams render on GitHub).
 Docker with Compose v2.
 
 ## Quick start
-1. Copy .env.example to .env and edit the placeholders.
+1. Copy .env.example to .env and replace every placeholder:
+   - POSTGRES_PASSWORD, RABBITMQ_DEFAULT_PASS, JWT_SECRET, ADMIN_PASSWORD and VIEWER_PASSWORD get your own values.
+   - The passwords inside DATABASE_URL and AMQP_URL must be the same as POSTGRES_PASSWORD and RABBITMQ_DEFAULT_PASS.
+   - USER_AGENT and CONTACT_EMAIL should name you, so a site owner can reach you.
+   - The database and RabbitMQ passwords are read only when their data is first created. To change them later, run docker compose down -v (this deletes all data) and start again.
 2. docker compose up --build
 3. Open http://localhost:8080 and sign in with the admin or viewer account from .env (both are created from environment variables by the migrate service).
 
 ## Scaling workers
-docker compose up -d --scale worker=4
-Check the active worker count on the dashboard.
+docker compose up -d --scale worker=4 --no-recreate
+Check the active worker count on the dashboard. --no-recreate only adds the missing workers and leaves the running containers alone, so it is safe during a crawl. To go back down, run the same command with a smaller number.
+
+More workers do not mean a faster crawl on every site. Each site has a shared rate limit (rps in config/sites.yml, for example 1 request per second for Homebrew and F-Droid and 0.4 for crates.io), and all workers share it, so a site never receives more requests than its limit. Extra workers help only while a job takes longer than the gap between requests, for example a page that Playwright takes several seconds to render. Beyond that they wait for the limiter. A worker waits at most RATE_WAIT_MAX_S seconds (default 2) for its turn on a site, then puts the job back and takes a job of another site, so one busy site does not hold all the workers.
+
+## Recovery
+- RabbitMQ and Redis keep their data on volumes (rabbitmqdata, redisdata), like PostgreSQL (pgdata). A replaced container (docker compose up --force-recreate) keeps the queue and the set of seen URLs, and a crawl in progress carries on. docker compose down -v removes the volumes and all data.
+- If the queued jobs of a running crawl are lost anyway, put them back from PostgreSQL: python scripts/ctl.py requeue <crawl_id> [seconds]. It republishes the pending and in-progress URLs that have not been updated for that many seconds (default 300). URLs updated more recently are skipped, so if some are left after the first run, run it again a little later. A URL that is queued twice is harmless, because every write is idempotent.
+- After updating from a version without these volumes, the first docker compose up recreates rabbitmq and redis. Do this while no crawl is running.
 
 ## Useful addresses
 UI http://localhost:8080 | API docs http://localhost:8080/api/docs | RabbitMQ http://localhost:15672
 
 ## Crawls, tests and benchmark
-- Start a crawl from the UI, or: python scripts/ctl.py start <site_key>
+- Start a crawl from the UI, or: python scripts/ctl.py start <site_key> [incremental]
+- Follow a crawl: python scripts/ctl.py wait <crawl_id>
 - Lint and tests: ruff check . ; ruff format --check . ; pytest --disable-socket
 - Integration tests: start postgres and redis with docker-compose.test.yml, then pytest -m integration
 - End-to-end smoke test (fresh database): python scripts/smoke_test.py
