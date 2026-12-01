@@ -100,3 +100,22 @@ def test_health_is_public_and_reports_degraded_without_services(monkeypatch):
     response = client.get('/health')
     assert response.status_code == 200
     assert response.json()['status'] == 'degraded'
+
+
+# Re-queueing a crawl is admin only; the service call is replaced, so this checks the HTTP layer.
+CRAWL = '00000000-0000-0000-0000-000000000001'
+
+
+def test_viewer_cannot_requeue_a_crawl():
+    act_as(VIEWER)
+    assert client.post(f'/crawls/{CRAWL}/requeue').status_code == 403
+
+
+def test_admin_can_requeue_a_crawl_and_an_unknown_crawl_is_404(monkeypatch):
+    act_as(ADMIN)
+    monkeypatch.setattr('scraper.api.routers.crawls.requeue_stale', lambda crawl_id, secs: 3)
+    response = client.post(f'/crawls/{CRAWL}/requeue?stale_after_s=60')
+    assert response.status_code == 200 and response.json() == {'requeued': 3}
+    monkeypatch.setattr('scraper.api.routers.crawls.requeue_stale', lambda crawl_id, secs: None)
+    assert client.post(f'/crawls/{CRAWL}/requeue').status_code == 404
+    assert client.post(f'/crawls/{CRAWL}/requeue?stale_after_s=-1').status_code == 422

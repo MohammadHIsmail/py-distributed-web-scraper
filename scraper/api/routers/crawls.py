@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from scraper.api.deps import current_user, require_admin
 from scraper.api.queries import crawls as crawl_queries
 from scraper.api.schemas import StartCrawl
-from scraper.crawler.control import retry_dead_letter, start_crawl
+from scraper.crawler.control import requeue_stale, retry_dead_letter, start_crawl
 
 router = APIRouter(tags=['crawls'])
 
@@ -44,6 +44,20 @@ def get_crawl(crawl_id: UUID, user: dict = Depends(current_user)) -> dict:
     if crawl is None:
         raise HTTPException(status_code=404, detail='Crawl not found')
     return crawl
+
+
+# Admin only. Re-queues the unfinished URLs of a running crawl that no worker has touched for stale_after_s
+# seconds, for the case that their messages were lost (the broker was replaced). 404 for an unknown crawl.
+@router.post('/crawls/{crawl_id}/requeue')
+def requeue_crawl(
+    crawl_id: UUID,
+    stale_after_s: int = Query(300, ge=0, le=86400),
+    user: dict = Depends(require_admin),
+) -> dict:
+    count = requeue_stale(str(crawl_id), stale_after_s)
+    if count is None:
+        raise HTTPException(status_code=404, detail='Crawl not found')
+    return {'requeued': count}
 
 
 # The dead-letter queue: jobs that failed every attempt. Admin only.

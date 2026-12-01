@@ -58,3 +58,26 @@ def retry_dead_letter(dlq_id: int, user_id: int) -> bool:
     # Published after the transaction commits, for the same reason as in start_crawl.
     publisher.publish_url(str(row['crawl_id']), row['url'], row['depth'])
     return True
+
+
+# Re-publishes the jobs of a running crawl whose messages may be gone, for example after the broker was replaced
+# with an empty queue. A URL is stale when it is still pending or in progress and no worker touched it for
+# stale_after_s seconds, so jobs that are running or waiting for a retry are left alone. Touching updated_at here
+# stops a second call from queuing the same URLs again. Returns None for an unknown crawl. A job whose message
+# still exists would run twice: that is safe because the writes are idempotent, and it costs one extra fetch.
+def requeue_stale(crawl_id: str, stale_after_s: int = 300) -> int | None:
+    with pool().connection() as conn:
+        if conn.execute('SELECT 1 FROM crawls WHERE id = %s', (crawl_id,)).fetchone() is None:
+            return None
+        rows = conn.execute(
+            'UPDATE crawl_urls u SET updated_at = now() FROM crawls c '
+            "WHERE u.crawl_id = c.id AND c.id = %s AND c.status = 'running' "
+            "AND u.status IN ('pending', 'in_progress') "
+            "AND u.updated_at < now() - %s::int * interval '1 second' "
+            'RETURNING u.url, u.depth',
+            (crawl_id, stale_after_s),
+        ).fetchall()
+    # Published after the transaction commits, for the same reason as in start_crawl.
+    for row in rows:
+        publisher.publish_url(crawl_id, row['url'], row['depth'])
+    return len(rows)
