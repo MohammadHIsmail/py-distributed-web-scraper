@@ -27,6 +27,11 @@ services:
 
   redis:
     image: redis:7
+    # Append-only file on a volume, so the seen-URL sets and rate-limit state survive a recreate. PostgreSQL stays the
+    # source of truth, so losing Redis would not lose a URL, but it would make workers re-check every link.
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
@@ -35,6 +40,11 @@ services:
 
   rabbitmq:
     image: rabbitmq:3.13-management
+    # A fixed hostname keeps the node name the same when the container is recreated, and the volume keeps its
+    # data, so the queued jobs survive a recreate (not only a restart). Without both, a new container starts empty.
+    hostname: rabbitmq
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
@@ -97,3 +107,5 @@ services:
 
 volumes:
   pgdata:
+  rabbitmqdata:
+  redisdata:

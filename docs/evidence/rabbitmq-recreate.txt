@@ -1,0 +1,64 @@
+Scenario: the RabbitMQ container is replaced (recreated) in the middle of a crawl
+Date: 2026-12-01 (times below are local, EET)
+Setup: branch fix/rabbitmq-data-volume (RabbitMQ with a fixed hostname and a data volume), clean start, 1 worker,
+local_test crawl, test server reset before the start. During the crawl:
+  docker compose up -d --force-recreate --no-deps rabbitmq
+This replaces the container (a new container id and creation time), which is different from `docker compose restart`
+(rabbitmq-restart.txt), where the same container keeps its files.
+
+Before this change (the same event, found by accident): a recreate of the stack at 10:32:27 left the crawl stuck.
+- The crawl queue was empty (messages_ready 0, messages_unacknowledged 0) with 209 homebrew URLs and 1 f-droid URL
+  still pending, and the numbers did not change for 7 minutes (homebrew done 91, pending 209).
+- The last crawl_urls rows were updated at 10:32:27 (done) and 10:32:31 (pending), the second the containers were
+  created. RabbitMQ had no volume, so the new container started with an empty queue and nothing re-queued the URLs.
+
+Result after this change: the crawl continued by itself and completed.
+- Containers before and after the recreate (docker compose ps --format "table {{.Name}}\t{{.CreatedAt}}"): only
+  scraper-rabbitmq-1 changed (10:46:19 -> 10:47:47). All other containers kept 10:46:19, so nothing else was recreated.
+- The progress stood still for a few polls while the worker reconnected (37 / 642 six times), then continued.
+- Final line: completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+  The same split as the runs without the recreate (the 2 dead URLs are the deliberate /hang and /always-fail).
+- No duplicates: 639 pages rows and 639 distinct url_hash values.
+
+Containers before the recreate:
+NAME                   CREATED AT
+scraper-api-1          2026-12-01 10:46:19 +0200 EET
+scraper-postgres-1     2026-12-01 10:46:19 +0200 EET
+scraper-rabbitmq-1     2026-12-01 10:46:19 +0200 EET
+scraper-redis-1        2026-12-01 10:46:19 +0200 EET
+scraper-testserver-1   2026-12-01 10:46:19 +0200 EET
+scraper-ui-1           2026-12-01 10:46:19 +0200 EET
+scraper-worker-1       2026-12-01 10:46:19 +0200 EET
+
+PS> docker compose up -d --force-recreate --no-deps rabbitmq
+ Container scraper-rabbitmq-1 Started
+
+Containers after the recreate:
+NAME                   CREATED AT
+scraper-api-1          2026-12-01 10:46:19 +0200 EET
+scraper-postgres-1     2026-12-01 10:46:19 +0200 EET
+scraper-rabbitmq-1     2026-12-01 10:47:47 +0200 EET
+scraper-redis-1        2026-12-01 10:46:19 +0200 EET
+scraper-testserver-1   2026-12-01 10:46:19 +0200 EET
+scraper-ui-1           2026-12-01 10:46:19 +0200 EET
+scraper-worker-1       2026-12-01 10:46:19 +0200 EET
+
+PS> python scripts/ctl.py wait $id   (first and last lines)
+running 37 / 642 {'done': 35, 'pending': 605, 'rejected': 1, 'skipped_robots': 1}
+running 55 / 642 {'done': 53, 'pending': 587, 'rejected': 1, 'skipped_robots': 1}
+running 634 / 642 {'done': 632, 'in_progress': 1, 'pending': 7, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'in_progress': 1, 'rejected': 1, 'skipped_robots': 1}
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |   638
+ rejected       |     1
+ skipped_robots |     1
+(4 rows)
+
+ pages | distinct_pages
+-------+----------------
+   639 |            639
+(1 row)
