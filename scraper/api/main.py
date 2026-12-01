@@ -5,7 +5,7 @@ from scraper.api.routers import auth, crawls, documents, health, search
 # root_path='/api' matches the UI's /api prefix, so the Swagger page finds the API behind the proxy.
 app = FastAPI(
     title='Distributed Web Scraper API',
-    version='1.0.0',
+    version='1.0.1',
     root_path='/api',
     description='Crawl control, cleaned documents, full-text search and dead-letter management. '
     'Log in with POST /auth/login (cookie) or POST /auth/token (bearer).',
