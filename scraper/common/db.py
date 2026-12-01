@@ -15,6 +15,9 @@ def pool() -> ConnectionPool:
             min_size=1,
             max_size=5,
             kwargs={'row_factory': dict_row},
+            # test a connection when it is handed out and replace a dead one, so a PostgreSQL restart
+            # does not make the first request fail
+            check=ConnectionPool.check_connection,
             open=True,
         )
     return _pool

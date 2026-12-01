@@ -1,0 +1,69 @@
+Scenario: PostgreSQL is stopped for about 20 seconds in the middle of a crawl (before any fix)
+Date: 2026-12-01 (container clock is UTC; the outage began at about 06:43:00)
+Setup: local_test crawl, test server reset before the start. About 10 seconds after the start:
+  docker compose stop postgres      (kept down for about 20 seconds)
+  docker compose start postgres
+Log lines are copied from `docker compose logs worker` (worker-1) and filtered with Select-String.
+
+Result: this run found a gap. One job was lost, and its URL stayed in_progress for good.
+- The crawl never finished: it stayed at 641 / 642 (dead 2, done 637, in_progress 1, rejected 1, skipped_robots 1).
+  The other runs on this site end with 638 done, so exactly one URL is missing.
+- The stuck URL is http://testserver:9000/throttle/8, status in_progress, attempts 1, updated_at 06:43:03.6.
+- The crawl queue is empty (messages_ready 0, messages_unacknowledged 0), so the message is gone and nothing will retry it.
+- Cause: the database was stopped while this job was already running (past the job start). The job failed with
+  AdminShutdown, and the failure handling also needs PostgreSQL, so the error escaped as an unexpected error
+  (log line at 06:43:03, same second as updated_at). Celery treats that task as finished and drops the message.
+  The retry for a database that is down covers only the job start (state.begin), not the rest of the job.
+- What did work: a job that reached its start while the database was down was put back on the queue and retried
+  (06:43:33 "Retry in 5s: PoolTimeout(couldn't get a connection after 30.00 sec)"), and the crawl went on after the
+  database came back, without restarting a worker.
+- The API had the same kind of problem: its first request after the restart failed with AdminShutdown (HTTP 500) because the
+  connection pool handed out a connection that PostgreSQL had closed. It worked again only after the API was restarted
+  (docker compose restart api).
+- No other URL was affected: only the deliberate test-server URLs have more than one attempt, and no /items URL does.
+
+Crawl state at the end of the wait (status counts for this crawl):
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |   637
+ in_progress    |     1
+ rejected       |     1
+ skipped_robots |     1
+(5 rows)
+
+The stuck URL:
+                url                |   status    | attempts | last_error |          updated_at
+-----------------------------------+-------------+----------+------------+------------------------------
+ http://testserver:9000/throttle/8 | in_progress |        1 |            | 2026-12-01 06:43:03.62836+00
+(1 row)
+
+Queue state (rabbitmqctl list_queues name messages_ready messages_unacknowledged):
+crawl   0       0
+
+URLs with more than one attempt (all are deliberate test-server cases):
+                url                 | attempts
+------------------------------------+----------
+ http://testserver:9000/always-fail |        4
+ http://testserver:9000/flaky/1     |        3
+ http://testserver:9000/flaky/2     |        3
+ http://testserver:9000/flaky/3     |        3
+ http://testserver:9000/hang        |        4
+ http://testserver:9000/throttle/3  |        4
+ http://testserver:9000/throttle/6  |        2
+(7 rows)
+
+pages rows after the run (all crawls of local_test, so this only shows there are no duplicate pages):
+ pages | distinct_pages
+-------+----------------
+   639 |            639
+(1 row)
+
+Worker log, the lost job and the job that was retried:
+[2026-12-01 06:43:03,693: ERROR/ForkPoolWorker-1] Task crawl.process_url[736f04d0-3437-4661-a7ec-ed5f721f0ff1] raised unexpected: AdminShutdown('terminating connection due to administrator command')
+psycopg.errors.AdminShutdown: terminating connection due to administrator command
+psycopg.errors.AdminShutdown: terminating connection due to administrator command
+[2026-12-01 06:43:33,709: INFO/ForkPoolWorker-1] Task crawl.process_url[c2214339-da23-426b-905e-ce04e1906545] retry: Retry in 5s: PoolTimeout("couldn't get a connection after 30.00 sec")
+
+API log, first request after the restart (/auth/token):
+psycopg.errors.AdminShutdown: terminating connection due to administrator command

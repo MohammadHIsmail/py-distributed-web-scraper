@@ -1,0 +1,57 @@
+Scenario: PostgreSQL is stopped for about 20 seconds in the middle of a crawl (after the fix)
+Date: 2026-12-01 (container clock is UTC; the retry below was logged at 06:58:49)
+Setup: branch fix/db-outage-recovery, images rebuilt (docker compose up --build -d), local_test crawl, test server reset
+before the start. About 10 seconds after the start:
+  docker compose stop postgres      (kept down for about 20 seconds)
+  docker compose start postgres
+The API was not restarted. Log lines are copied from `docker compose logs worker` (worker-1) and filtered with Select-String.
+
+What the fix changes (compared with database-outage-before-fix.txt):
+- process_url puts the job back on the queue when PostgreSQL is unreachable anywhere in the job, including the failure
+  handling, not only at the job start. The next try claims the URL again.
+- The connection pool tests a connection when it hands it out and replaces a dead one.
+
+Result: no job was lost and the crawl completed without any manual step.
+- ctl.py wait ended with: completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+  The same split as the runs without an outage (the 2 dead URLs are the deliberate /hang and /always-fail).
+  The earlier run without the fix ended at 641 / 642 with one URL stuck in_progress.
+- No URL is left pending or in_progress.
+- The first request to the API after the restart worked: the first poll of ctl.py wait returned the crawl state
+  (running 34 / 642). Before the fix that request failed with HTTP 500 and the API had to be restarted.
+- The log has no "raised unexpected" line and no Traceback. A job that reached its start while the database was down was
+  put back on the queue (06:58:49 "Retry in 5s: PoolTimeout(couldn't get a connection after 30.00 sec)") and the crawl went on.
+- Only deliberate test-server URLs have more than one attempt; no /items URL does.
+
+Limit of this run: the log cannot show whether a job was caught in the middle of its work this time. The mid-job case is
+covered by two unit tests in tests/test_task_retry.py (an outage during the job, and an outage while the failure is
+recorded), and the run before the fix shows the real failure they prevent.
+
+Crawl state at the end:
+     status     | count
+----------------+-------
+ dead           |     2
+ done           |   638
+ rejected       |     1
+ skipped_robots |     1
+(4 rows)
+
+URLs with more than one attempt (all are deliberate test-server cases):
+                url                 | attempts
+------------------------------------+----------
+ http://testserver:9000/always-fail |        4
+ http://testserver:9000/flaky/1     |        3
+ http://testserver:9000/flaky/2     |        3
+ http://testserver:9000/flaky/3     |        3
+ http://testserver:9000/hang        |        4
+ http://testserver:9000/throttle/3  |        2
+ http://testserver:9000/throttle/6  |        3
+ http://testserver:9000/throttle/9  |        2
+(8 rows)
+
+Progress of the crawl, one line per poll of ctl.py wait (first and last lines):
+running 34 / 642 {'done': 32, 'in_progress': 2, 'pending': 606, 'rejected': 1, 'skipped_robots': 1}
+running 641 / 642 {'dead': 1, 'done': 638, 'in_progress': 1, 'rejected': 1, 'skipped_robots': 1}
+completed 642 / 642 {'dead': 2, 'done': 638, 'rejected': 1, 'skipped_robots': 1}
+
+Worker log, the retry caused by the database outage:
+[2026-12-01 06:58:49,269: INFO/ForkPoolWorker-1] Task crawl.process_url[913a37e3-64f6-487b-8ed0-3d327ea4d333] retry: Retry in 5s: PoolTimeout("couldn't get a connection after 30.00 sec")
