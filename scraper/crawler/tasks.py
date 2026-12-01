@@ -1,4 +1,5 @@
 import json
+import random
 import socket
 import threading
 import time
@@ -14,7 +15,7 @@ from scraper.crawler import pipeline, state
 from scraper.crawler.backoff import backoff_delay
 from scraper.crawler.celery_app import app
 from scraper.crawler.fetch import PermanentRejection
-from scraper.crawler.ratelimit import DomainRateLimiter
+from scraper.crawler.ratelimit import DomainRateLimiter, RateLimitTimeout
 
 settings = get_settings()
 
@@ -61,6 +62,13 @@ def _process(self, crawl_id: str, url: str, depth: int) -> None:
     except DB_UNAVAILABLE:
         # Not the page's fault, so it does not count as a failed attempt; process_url puts the job back.
         raise
+    except RateLimitTimeout as exc:
+        # The site's rate limit is busy for longer than a worker should wait. Give the job back so this
+        # worker can take a URL of another site, and try this one again a little later. Waiting for a
+        # turn is not a failed attempt, so the attempt counted by begin() is undone.
+        state.release(crawl_id, url)
+        delay = min(30.0, max(1.0, exc.wait)) + random.uniform(0, 1)
+        raise self.retry(countdown=delay, exc=exc) from exc
     # Any other error is retried with exponential backoff until max_attempts, then dead-lettered.
     except Exception as exc:
         message = f'{type(exc).__name__}: {exc}'

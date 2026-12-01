@@ -45,7 +45,7 @@ def run(crawl_id: str, url: str, depth: int, redelivered: bool) -> None:
 
     # robots.txt goes through the same rate limiter, so it counts toward the site's request budget.
     def fetch_robots(robots_url: str) -> tuple[int, str]:
-        limiter.acquire(host, float(site['rps']))
+        limiter.acquire(host, float(site['rps']), max_wait_s=settings.rate_wait_max_s)
         res = http.fetch(robots_url)
         return res.status_code, res.text
 
@@ -59,7 +59,7 @@ def run(crawl_id: str, url: str, depth: int, redelivered: bool) -> None:
     delay = crawl_delay(rules, settings.user_agent)
     if delay:
         rps = min(rps, 1.0 / delay)
-    limiter.acquire(host, rps)
+    limiter.acquire(host, rps, max_wait_s=settings.rate_wait_max_s)
 
     page = storage.get_page(site['key'], url)
     # Incremental crawls send ETag / Last-Modified, so an unchanged page comes back as a cheap 304.

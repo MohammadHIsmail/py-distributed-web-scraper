@@ -32,9 +32,12 @@ return tostring(wait)
 """
 
 
-# Raised when a worker would wait longer than max_wait_s; the task is then retried later.
+# Raised when a worker would have to wait longer than max_wait_s. The task then gives its job back and
+# retries after `wait` seconds, so the worker can serve another site in the meantime.
 class RateLimitTimeout(Exception):
-    pass
+    def __init__(self, host: str, wait: float):
+        super().__init__(f'rate limit for {host} is busy, next request in {wait:.1f}s')
+        self.wait = wait
 
 
 # One token bucket per host, stored in Redis, so all worker processes obey the same limit.
@@ -60,6 +63,6 @@ class DomainRateLimiter:
                 if wait <= 0:
                     return
             if time.monotonic() + wait > deadline:
-                raise RateLimitTimeout(f'waited too long for {host}')
+                raise RateLimitTimeout(host, wait)
             # Tiny random jitter so workers that waited together do not wake in lockstep.
             time.sleep(wait + random.uniform(0, 0.05))

@@ -15,6 +15,18 @@ def begin(crawl_id: str, url: str) -> int | None:
     return row['attempts'] if row else None
 
 
+# A job given back because its site's rate limit was busy: undo the attempt that begin() counted, so
+# waiting for a turn never uses up the attempts meant for real failures.
+def release(crawl_id: str, url: str) -> None:
+    with pool().connection() as conn:
+        conn.execute(
+            "UPDATE crawl_urls SET status = 'pending', attempts = greatest(attempts - 1, 0), "
+            'updated_at = now() '
+            "WHERE crawl_id = %s AND url_hash = %s AND status IN ('pending', 'in_progress')",
+            (crawl_id, url_hash(url)),
+        )
+
+
 def set_status(crawl_id: str, url: str, status: str, error: str | None = None) -> None:
     with pool().connection() as conn:
         conn.execute(
