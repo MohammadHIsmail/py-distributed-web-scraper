@@ -3,6 +3,7 @@ import pytest
 
 from scraper.crawler import tasks
 from scraper.crawler.fetch import RetryableError
+from scraper.crawler.ratelimit import RateLimitTimeout
 
 URL = 'http://t.test/a'
 
@@ -87,3 +88,26 @@ def test_a_database_outage_while_recording_a_failure_puts_the_job_back(monkeypat
     result = tasks.process_url.apply(args=['crawl-1', URL, 0])
     assert result.successful()
     assert len(runs) >= 2  # the job ran again instead of being lost
+
+
+# The site's rate limit is busy: the worker gives the job back instead of sitting on it. This is not a
+# failed attempt, so the attempt that begin() counted is released and no failure is recorded.
+def test_a_busy_rate_limit_gives_the_job_back_without_counting_a_failed_attempt(monkeypatch):
+    runs = []
+    released = []
+    failures = []
+
+    def run(crawl_id, url, depth, redelivered):
+        runs.append(url)
+        if len(runs) < 3:  # the limit is busy for the first two tries
+            raise RateLimitTimeout('t.test', 4.0)
+
+    monkeypatch.setattr(tasks.state, 'begin', lambda crawl_id, url: 1)
+    monkeypatch.setattr(tasks.state, 'release', lambda crawl_id, url: released.append(url))
+    monkeypatch.setattr(tasks.state, 'record_failure', lambda *args: failures.append(args))
+    monkeypatch.setattr(tasks.pipeline, 'run', run)
+    result = tasks.process_url.apply(args=['crawl-1', URL, 0])
+    assert result.successful()
+    assert len(runs) == 3
+    assert len(released) == 2
+    assert failures == []
