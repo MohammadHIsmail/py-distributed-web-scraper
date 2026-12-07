@@ -31,8 +31,8 @@ def test_fake_chat_uses_queue_first():
 
 
 def test_factory_builds_fakes_by_default(monkeypatch):
-    monkeypatch.delenv('EMBED_PROVIDER', raising=False)
-    monkeypatch.delenv('CHAT_PROVIDER', raising=False)
+    monkeypatch.delenv('EMBED_PROVIDER', 'fake')
+    monkeypatch.delenv('CHAT_PROVIDER', 'fake')
     get_settings.cache_clear()
     assert get_embedder().model == 'fake-embed' and get_chat().model == 'fake-chat'
 
