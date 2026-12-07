@@ -19,6 +19,7 @@ EXPECTED = {
     'embedding_cache',
     'model_usage',
     'model_dead_letters',
+    'chunks',
 }
 
 
