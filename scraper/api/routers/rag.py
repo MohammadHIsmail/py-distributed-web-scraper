@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 import scraper.rag.requests as qa
-from scraper.api.deps import current_user
+from scraper.api.deps import current_user, require_admin
 from scraper.common.config import get_settings
 
 router = APIRouter(tags=['rag'])
@@ -64,3 +64,15 @@ def hybrid_search(
     need_rag()
     request_id = qa.create('search', q, {'site': site, 'k': k}, user['id'])
     return respond(qa.wait_for(request_id, get_settings().qa_wait_s), response)
+
+
+@router.get('/rag/dlq')
+def dead_letters(user: dict = Depends(current_user)) -> list[dict]:
+    return qa.list_dead_letters()
+
+
+@router.post('/rag/dlq/{dlq_id}/retry')
+def retry(dlq_id: int, user: dict = Depends(require_admin)) -> dict:
+    if not qa.retry_dead_letter(dlq_id):
+        raise HTTPException(status_code=404, detail='Dead letter not found or not retryable')
+    return {'queued': True}

@@ -50,3 +50,38 @@ def wait_for(request_id: str, timeout_s: float, poll_s: float = 0.25) -> dict:
         if row['status'] != 'queued' or time.monotonic() >= deadline:
             return row
         time.sleep(poll_s)
+
+
+# Maps a dead-lettered job name to its Celery task and queue, so it can be queued again.
+RESEND = {
+    'index_version': ('rag.index_version', 'embed'),
+    'answer_request': ('rag.answer_request', 'qa'),
+}
+
+
+def list_dead_letters(limit: int = 100) -> list[dict]:
+    with pool().connection() as conn:
+        return conn.execute(
+            'SELECT id, queue, job, arg, error, attempts, created_at, retried_at '
+            'FROM model_dead_letters ORDER BY id DESC LIMIT %s',
+            (limit,),
+        ).fetchall()
+
+
+# Queues a dead-lettered job again (the QA request is set back to queued first). False if not found.
+def retry_dead_letter(dlq_id: int) -> bool:
+    with pool().connection() as conn:
+        row = conn.execute(
+            'SELECT job, arg FROM model_dead_letters WHERE id = %s', (dlq_id,)
+        ).fetchone()
+        if row is None or row['job'] not in RESEND:
+            return False
+        if row['job'] == 'answer_request':
+            conn.execute(
+                "UPDATE qa_requests SET status = 'queued', error = NULL, finished_at = NULL WHERE id = %s",
+                (row['arg'],),
+            )
+        conn.execute('UPDATE model_dead_letters SET retried_at = now() WHERE id = %s', (dlq_id,))
+    task, queue = RESEND[row['job']]
+    app.send_task(task, args=[row['arg']], queue=queue)
+    return True

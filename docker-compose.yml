@@ -93,6 +93,14 @@ services:
       dockerfile: docker/worker.Dockerfile
     command: celery -A scraper.crawler.celery_app worker -Q embed -c ${EMBED_CONCURRENCY:-2} --prefetch-multiplier=1 -n embedder@%h --loglevel=INFO
     stop_grace_period: 30s
+  
+  qa-worker:
+    <<: *app
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    command: celery -A scraper.crawler.celery_app worker -Q qa -c ${QA_CONCURRENCY:-2} --prefetch-multiplier=1 -n qa@%h --loglevel=INFO
+    stop_grace_period: 30s
 
   testserver:
     build:

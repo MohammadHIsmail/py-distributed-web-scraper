@@ -35,7 +35,7 @@ def dead_letter(queue: str, job: str, arg, error: str, attempts: int) -> None:
 # error, a malformed reply, the database restarting) is retried with exponential backoff and jitter.
 # When attempts run out, or the error cannot pass (a bad key), the job is written to
 # model_dead_letters instead of being lost.
-def run_job(task, queue: str, job: str, arg, fn):
+def run_job(task, queue: str, job: str, arg, fn, on_dead=None):
     attempt = task.request.retries + 1
     limit = get_settings().model_job_attempts
     try:
@@ -46,5 +46,7 @@ def run_job(task, queue: str, job: str, arg, fn):
             log.warning('%s %s failed (attempt %s): %s', job, arg, attempt, exc)
             raise task.retry(countdown=wait, exc=exc, max_retries=limit - 1) from exc
         dead_letter(queue, job, arg, f'{type(exc).__name__}: {exc}', attempt)
+        if on_dead:
+            on_dead(f'{type(exc).__name__}: {exc}')
         log.error('%s %s dead-lettered: %s', job, arg, exc)
         return None

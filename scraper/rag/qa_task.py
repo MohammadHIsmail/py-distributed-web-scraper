@@ -1,0 +1,99 @@
+import time
+
+from psycopg.types.json import Jsonb
+
+from scraper.common.config import get_settings
+from scraper.common.db import pool
+from scraper.crawler.celery_app import app
+from scraper.rag import requests as qa
+from scraper.rag.answer import answer_from_chunks
+from scraper.rag.models.factory import get_chat, get_embedder
+from scraper.rag.retrieval import retrieve
+from scraper.rag.retry import run_job
+from scraper.rag.usage import record_usage
+
+
+# What the API and the UI see of a retrieved chunk. Numbers match the citation numbers in the answer.
+def source_view(number: int, chunk: dict) -> dict:
+    return {
+        'number': number,
+        'chunk_id': chunk['id'],
+        'url': chunk['url'],
+        'site_key': chunk['site_key'],
+        'heading_path': list(chunk['heading_path']),
+        'document_version': chunk['document_version'],
+        'fetched_at': chunk['fetched_at'].isoformat() if chunk.get('fetched_at') else None,
+        'text': chunk['text'],
+        'score': round(chunk['score'], 5),
+        'keyword_rank': chunk['keyword_rank'],
+        'vector_rank': chunk['vector_rank'],
+    }
+
+
+def handle(request_id: str) -> None:
+    s = get_settings()
+    with pool().connection() as conn:
+        req = conn.execute(
+            'SELECT kind, question, options, status FROM qa_requests WHERE id = %s', (request_id,)
+        ).fetchone()
+    if req is None or req['status'] != 'queued':
+        return  # a duplicate delivery: the work was already done
+    started = time.monotonic()
+    options = req['options']
+    embedder = get_embedder()
+    vectors, tokens = embedder.embed([req['question']])  # no database connection is held meanwhile
+    with pool().connection() as conn:
+        record_usage(conn, 'embed_query', embedder.model, tokens, 0)
+        chunks = retrieve(
+            conn,
+            req['question'],
+            vectors[0],
+            profile=s.chunk_profile,
+            site=options.get('site'),
+            k=options.get('k') or s.retrieve_k,
+            rrf_k=s.rrf_k,
+        )
+    sources = [source_view(i, c) for i, c in enumerate(chunks, 1)]
+    if req['kind'] == 'search':
+        result = {'results': sources}
+    else:
+        chat = get_chat('answer')
+        out = answer_from_chunks(req['question'], chunks, chat)
+        with pool().connection() as conn:
+            record_usage(
+                conn,
+                'answer',
+                chat.model,
+                out['input_tokens'],
+                out['output_tokens'],
+                out['cached_tokens'],
+            )
+        result = {
+            'mode': 'rag',
+            'question': req['question'],
+            'answered': out['answered'],
+            'answer': out['answer'],
+            'claims': out['claims'],
+            'removed': out['removed'],
+            'sources': sources,
+            'model': chat.model,
+        }
+    result['latency_ms'] = int((time.monotonic() - started) * 1000)
+    with pool().connection() as conn:
+        conn.execute(
+            "UPDATE qa_requests SET status = 'done', result = %s, finished_at = now() "
+            "WHERE id = %s AND status = 'queued'",
+            (Jsonb(result), request_id),
+        )
+
+
+@app.task(bind=True, name='rag.answer_request', queue='qa', max_retries=None)
+def answer_request(self, request_id: str) -> None:
+    run_job(
+        self,
+        'qa',
+        'answer_request',
+        request_id,
+        lambda: handle(request_id),
+        on_dead=lambda error: qa.mark_failed(request_id, error),
+    )
