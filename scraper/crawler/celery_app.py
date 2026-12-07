@@ -5,10 +5,19 @@ from scraper.common.config import get_settings
 
 settings = get_settings()
 
-app = Celery('scraper', broker=settings.amqp_url, include=['scraper.crawler.tasks'])
+app = Celery(
+    'scraper',
+    broker=settings.amqp_url,
+    include=['scraper.crawler.tasks', 'scraper.rag.tasks'],
+)
 app.conf.update(
     task_default_queue='crawl',
-    task_queues=(Queue('crawl', durable=True),),
+    task_queues=(
+        Queue('crawl', durable=True),
+        Queue('embed', durable=True),
+        Queue('extract', durable=True),
+        Queue('qa', durable=True),
+    ),
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
