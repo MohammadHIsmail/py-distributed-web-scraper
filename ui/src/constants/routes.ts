@@ -3,6 +3,7 @@ export const ROUTES = {
   login: '/login',
   dashboard: '/',
   search: '/search',
+  ask: '/ask',
   document: (id: string) => '/documents/' + id,
 } as const
 

@@ -14,6 +14,7 @@ export default function AppNav() {
         {/* NavLink adds the 'active' class to the link of the page that is open. */}
         <NavLink to={ROUTES.dashboard}>Dashboard</NavLink>
         <NavLink to={ROUTES.search}>Search</NavLink>
+        <NavLink to={ROUTES.ask}>Ask</NavLink>
       </div>
       <span className='nav-user'>{me?.email} ({me?.role})</span>
       <button className='secondary small' onClick={() => logout.mutate()}>Sign out</button>
