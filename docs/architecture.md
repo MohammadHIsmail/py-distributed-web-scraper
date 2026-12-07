@@ -63,3 +63,7 @@ sequenceDiagram
   W2->>DB: mark done
   W2->>Q: ack
 ```
+
+## Phase 2, Part A: from a page to a cited answer
+
+A new document version is committed, then `rag.index_version` is queued on the `embed` queue. The embedder splits the version into chunks, embeds the ones it has not seen (the cache is keyed by text and model), and replaces that document's rows in `chunks` in one transaction. A question sent to `/ask` becomes a `qa_requests` row and a job on the `qa` queue; the QA worker retrieves by keyword and vector, asks the chat model, removes every citation whose quote is not in the cited chunk, and stores the result. The API answers 200 when it is ready, or 202 and the client polls.

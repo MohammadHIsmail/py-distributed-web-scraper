@@ -58,3 +58,12 @@ Summary: robots.txt is honored, a descriptive User-Agent with contact is sent, r
 **Track: 1 (GraphRAG).** Declared on <date of this PR>.
 
 Phase 2 is switched on with `RAG_ENABLED=true` and `GRAPH_ENABLED=true`. See `docs/phase2/decisions.md`.
+
+### How to run Part A (RAG)
+
+1. In `.env` set `RAG_ENABLED=true` and the model settings: `EMBED_PROVIDER`, `EMBED_API_KEY`, `EMBED_MODEL`, `CHAT_PROVIDER`, `CHAT_API_KEY`, `CHAT_MODEL`, `EXTRACT_MODEL` and `MODEL_PRICES`. `.env` is never committed.
+2. Start the services: `docker compose up -d --build embedder qa-worker api worker`.
+3. Index the pages that are already crawled: `docker compose exec worker python -m scraper.rag.reindex`.
+4. Open http://localhost:8080/ask and ask a question. Each claim links to the page and the quote that supports it.
+
+Why pgvector and not a separate vector database: `docs/phase2/vector-store.md`.
