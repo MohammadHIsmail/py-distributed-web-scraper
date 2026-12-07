@@ -86,6 +86,14 @@ services:
     stop_grace_period: 60s
     # no container_name and no ports: required for --scale worker=N
 
+  embedder:
+    <<: *app
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    command: celery -A scraper.crawler.celery_app worker -Q embed -c ${EMBED_CONCURRENCY:-2} --prefetch-multiplier=1 -n embedder@%h --loglevel=INFO
+    stop_grace_period: 30s
+
   testserver:
     build:
       context: .
