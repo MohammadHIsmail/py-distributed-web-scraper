@@ -22,6 +22,7 @@ def source_view(number: int, chunk: dict) -> dict:
         'site_key': chunk['site_key'],
         'heading_path': list(chunk['heading_path']),
         'document_version': chunk['document_version'],
+        'document_id': str(chunk['document_id']) if chunk.get('document_id') else None,
         'fetched_at': chunk['fetched_at'].isoformat() if chunk.get('fetched_at') else None,
         'text': chunk['text'],
         'score': round(chunk['score'], 5),
