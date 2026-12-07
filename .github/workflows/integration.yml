@@ -13,13 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
+      - run: printf '\nRAG_ENABLED=true\n' >> .env
       # Starts the real stack (without the UI), using the CI override file that publishes the API port.
-      - run: docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build postgres redis rabbitmq migrate api worker testserver
+      - run: docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build postgres redis rabbitmq migrate api worker embedder qa-worker testserver
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install httpx python-dotenv
       - run: python scripts/smoke_test.py
+        env:
+          API_URL: http://localhost:8000
+      # Phase 2: index the crawled test site and ask one question through the fake model.
+      - run: python scripts/rag_smoke.py
         env:
           API_URL: http://localhost:8000
       # On failure, print the last container logs so the problem can be diagnosed from the CI page.
