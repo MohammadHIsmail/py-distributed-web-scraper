@@ -93,7 +93,7 @@ def latest_version(conn, doc_id):
 # Stores a new version with its content blocks and points the document at it. Old versions are kept.
 def add_version(
     conn, doc_id, number: int, cleaned, crawl_id: str, fetch_id: int, crawled_at
-) -> None:
+) -> int:
     version_id = conn.execute(
         'INSERT INTO document_versions (document_id, version_number, title, content_hash, crawl_id, '
         'fetch_id, crawled_at, fields, body_text) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id',
@@ -122,6 +122,7 @@ def add_version(
         "UPDATE documents SET current_version_id = %s, status = 'active' WHERE id = %s",
         (version_id, doc_id),
     )
+    return version_id
 
 
 def keep_active(conn, doc_id) -> None:
