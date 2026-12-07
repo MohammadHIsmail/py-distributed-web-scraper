@@ -52,3 +52,9 @@ Scaling is almost perfectly linear from 1 to 2 workers (speedup 1.98). At 4 work
 
 ## Compliance
 Summary: robots.txt is honored, a descriptive User-Agent with contact is sent, rates are limited per site, no logins or CAPTCHAs are bypassed. Details and evidence: docs/compliance/
+
+## Phase 2: RAG and GraphRAG
+
+**Track: 1 (GraphRAG).** Declared on <date of this PR>.
+
+Phase 2 is switched on with `RAG_ENABLED=true` and `GRAPH_ENABLED=true`. See `docs/phase2/decisions.md`.
