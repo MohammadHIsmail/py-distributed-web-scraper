@@ -16,6 +16,9 @@ EXPECTED = {
     'attachments',
     'dead_letter_jobs',
     'validation_rejections',
+    'embedding_cache',
+    'model_usage',
+    'model_dead_letters',
 }
 
 
