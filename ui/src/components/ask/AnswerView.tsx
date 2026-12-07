@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import type { AskDone, Source } from '../../api/types'
+import { ROUTES } from '../../constants/routes'
 
 // The sorted, distinct citation numbers of one claim.
 const numbersOf = (claim: AskDone['claims'][number]) =>
@@ -14,6 +16,7 @@ function SourceCard({ source, quotes }: { source: Source; quotes: string[] }) {
         <span>version {source.document_version}</span>
         {source.fetched_at && <span>crawled {source.fetched_at.slice(0, 10)}</span>}
         <span>{source.heading_path.join(' › ')}</span>
+        {source.document_id && <Link to={ROUTES.document(source.document_id)}>stored copy</Link>}
       </div>
       {quotes.map((q, i) => <blockquote key={i}>{q}</blockquote>)}
     </li>

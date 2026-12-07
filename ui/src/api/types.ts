@@ -72,6 +72,7 @@ export type Source = {
   keyword_rank: number | null
   vector_rank: number | null
   fetched_at?: string | null
+  document_id?: string | null
 }
 export type AskDone = {
   id: string

@@ -10,6 +10,7 @@ const source = {
   number: 1, chunk_id: 5, url: 'https://x.test/wget', site_key: 'homebrew',
   heading_path: ['wget', 'License'], document_version: 2, text: 'wget > License\nGPL-3.0-or-later',
   score: 0.03, keyword_rank: 1, vector_rank: 2,
+  document_id: 'd1',
 }
 const done = {
   id: 'r1', status: 'done', mode: 'rag', question: 'q', answered: true, answer: 'x[1]', removed: 0,
@@ -35,6 +36,7 @@ describe('AskPage', () => {
     expect(screen.getByRole('link', { name: 'https://x.test/wget' })).toBeInTheDocument()
     expect(screen.getByText('GPL-3.0-or-later')).toBeInTheDocument()
     expect(screen.getByText(/version 2/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'stored copy' })).toHaveAttribute('href', '/documents/d1')
   })
 
   it('shows a refusal without citations', async () => {
