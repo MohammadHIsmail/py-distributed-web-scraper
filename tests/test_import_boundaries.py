@@ -11,6 +11,7 @@ API_ALLOWED = (
     'scraper.crawler.frontier',
     'scraper.crawler.urlnorm',
     'scraper.crawler.celery_app',
+    'scraper.rag.requests',
 )
 
 

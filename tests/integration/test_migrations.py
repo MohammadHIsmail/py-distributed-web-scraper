@@ -20,6 +20,7 @@ EXPECTED = {
     'model_usage',
     'model_dead_letters',
     'chunks',
+    'qa_requests',
 }
 
 
