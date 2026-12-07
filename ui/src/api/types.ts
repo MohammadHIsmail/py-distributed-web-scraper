@@ -58,3 +58,34 @@ export type DocumentDetail = {
 }
 export type VersionSummary = { version_number: number; crawled_at: string; content_hash: string }
 export type RawPage = { status_code: number; fetched_at: string; html: string }
+export type Citation = { number: number; url: string; snippet: string; chunk_id: number }
+export type Claim = { text: string; citations: Citation[] }
+export type Source = {
+  number: number
+  chunk_id: number
+  url: string
+  site_key: string
+  heading_path: string[]
+  document_version: number
+  text: string
+  score: number
+  keyword_rank: number | null
+  vector_rank: number | null
+  fetched_at?: string | null
+  document_id?: string | null
+}
+export type AskDone = {
+  id: string
+  status: 'done'
+  mode: 'rag' | 'graph'
+  question: string
+  answered: boolean
+  answer: string
+  claims: Claim[]
+  removed: number
+  sources: Source[]
+  model: string
+  latency_ms: number
+}
+export type AskQueued = { id: string; status: 'queued' }
+export type AskReply = AskDone | AskQueued

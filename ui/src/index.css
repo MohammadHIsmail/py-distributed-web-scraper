@@ -212,6 +212,13 @@ button.small {
 .panel .toolbar {
   margin: 8px 0 4px;
 }
+.toolbar input[aria-label='Question'] {
+  flex: 1 1 360px;
+}
+.answer {
+  margin: 12px 0;
+  line-height: 1.5;
+}
 
 /* ---------- Sign-in page ---------- */
 .auth {
@@ -504,3 +511,9 @@ code {
     font-size: 22px;
   }
 }
+
+.cite { font-size: 0.8em; vertical-align: super; margin-left: 2px; }
+.sources { padding-left: 1.2em; }
+.source { margin-bottom: 1rem; }
+.source blockquote { margin: 0.4rem 0 0 0; padding-left: 0.8rem; border-left: 3px solid #999; font-style: italic; }
+.refusal { padding: 0.8rem; border: 1px dashed #999; }

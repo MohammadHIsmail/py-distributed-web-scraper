@@ -2,8 +2,8 @@ import type { CrawlMode } from '../constants/config'
 import { PAGE_SIZE } from '../constants/config'
 import { request } from './client'
 import type {
-  Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentList, DocumentVersion, Health, Me, RawPage,
-  SearchHit, Site, VersionSummary,
+  AskReply, Crawl, CrawlDetail, DeadLetter, DocumentDetail, DocumentList, DocumentVersion, Health, Me,
+  RawPage, SearchHit, Site, VersionSummary,
 } from './types'
 
 // Builds the options for a POST request; a body is sent as JSON only when one is given.
@@ -43,3 +43,7 @@ export const getVersions = (id: string) => request<VersionSummary[]>('/documents
 export const getVersion = (id: string, number: number) =>
   request<DocumentVersion>('/documents/' + id + '/versions/' + number)
 export const getRawPage = (pageId: number) => request<RawPage>('/pages/' + pageId + '/raw')
+// The API answers 200 with the result, or 202 with an id while the job is still running.
+export const askQuestion = (question: string, site: string, mode: 'rag' | 'graph' = 'rag') =>
+  request<AskReply>('/ask', post({ question, site: site || null, mode }))
+export const getAsk = (id: string) => request<AskReply>('/ask/' + id)
