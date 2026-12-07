@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
+from scraper.crawler.common_fields import derive_fields
 from scraper.crawler.urlnorm import normalize_url
 
 # Navigation, ads and scripts are not content; they are removed before blocks are extracted.
@@ -173,7 +174,7 @@ def canonical_hash(title: str, blocks: list[dict], fields: dict) -> str:
 
 # Turns raw HTML into a CleanResult: title, typed blocks, extra fields, links and a content hash.
 # What counts as main content comes from each site's selectors in sites.yaml.
-def clean_html(html: str, selectors: dict, base_url: str) -> CleanResult:
+def clean_html(html: str, selectors: dict, base_url: str, site: str = '') -> CleanResult:
     soup = BeautifulSoup(html, 'lxml')
     # Prefer the site's configured main-content selector, falling back to <body>.
     root = (
@@ -200,6 +201,7 @@ def clean_html(html: str, selectors: dict, base_url: str) -> CleanResult:
         for node in root.select(css):
             node.decompose()
     blocks = extract_blocks(root)
+    fields = derive_fields(site, base_url, title, blocks, links, fields)
     result = CleanResult(title, blocks, body_text_of(blocks), fields, links)
     result.content_hash = canonical_hash(title, blocks, fields)
     return result

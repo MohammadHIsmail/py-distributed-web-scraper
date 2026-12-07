@@ -19,7 +19,7 @@ def has_changed(latest_hash: str | None, new_hash: str) -> bool:
 # (2) document and version. Returns the page's links so the crawl can follow them.
 def process_page(crawl: dict, site: dict, url: str, result) -> list[str]:
     html = result.text.replace('\x00', '')
-    cleaned = clean_html(html, site['config'].get('selectors', {}), url)
+    cleaned = clean_html(html, site['config'].get('selectors', {}), url, site['key'])
     now = datetime.now(UTC)
     # Deterministic id: the same site and URL always map to the same document.
     doc_id = uuid.uuid5(uuid.NAMESPACE_URL, f'{site["key"]}:{url}')
