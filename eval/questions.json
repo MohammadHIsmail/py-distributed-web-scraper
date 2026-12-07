@@ -1,0 +1,400 @@
+[
+  {
+    "id": "sf-01",
+    "category": "single_fact",
+    "question": "What license does the Homebrew formula for a2ps use?",
+    "expected_answer": "GPL-3.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/a2ps"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-02",
+    "category": "single_fact",
+    "question": "Under which license is the Homebrew formula for acl2 distributed?",
+    "expected_answer": "BSD-3-Clause",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/acl2"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-03",
+    "category": "single_fact",
+    "question": "What is the current stable version of the Homebrew formula for abcl?",
+    "expected_answer": "1.9.2",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abcl"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-04",
+    "category": "single_fact",
+    "question": "Which license applies to the foldhash crate?",
+    "expected_answer": "Zlib",
+    "source_urls": [
+      "https://crates.io/crates/foldhash"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-05",
+    "category": "single_fact",
+    "question": "Under what terms is the bytes crate published?",
+    "expected_answer": "MIT",
+    "source_urls": [
+      "https://crates.io/crates/bytes"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-06",
+    "category": "single_fact",
+    "question": "What is the latest version of the clap_derive crate?",
+    "expected_answer": "4.6.9",
+    "source_urls": [
+      "https://crates.io/crates/clap_derive"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-07",
+    "category": "single_fact",
+    "question": "Which categories is the clap_derive crate filed under?",
+    "expected_answer": "Command-line interface and Procedural macro helpers",
+    "source_urls": [
+      "https://crates.io/crates/clap_derive"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-08",
+    "category": "single_fact",
+    "question": "Which license does the F-Droid app with the package name barilyuk.batterytemperature use?",
+    "expected_answer": "GNU General Public License v3.0 only",
+    "source_urls": [
+      "https://f-droid.org/en/packages/barilyuk.batterytemperature/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-09",
+    "category": "single_fact",
+    "question": "Under which license is the F-Droid app biz.binarysolutions.healthybatterycharging released?",
+    "expected_answer": "MIT License",
+    "source_urls": [
+      "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-10",
+    "category": "single_fact",
+    "question": "What license does the F-Droid app bim.app use?",
+    "expected_answer": "GNU Affero General Public License v3.0 only",
+    "source_urls": [
+      "https://f-droid.org/en/packages/bim.app/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-01",
+    "category": "multi_source",
+    "question": "Name one Homebrew formula and one Rust crate that are both licensed as MIT OR Apache-2.0.",
+    "expected_answer": "Any valid pair, for example the Homebrew formula adrs and the crate ahash (both MIT OR Apache-2.0).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/adrs",
+      "https://crates.io/crates/ahash"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-02",
+    "category": "multi_source",
+    "question": "Name one Homebrew formula and one Rust crate that are both licensed under plain MIT.",
+    "expected_answer": "Any valid pair, for example the Homebrew formula acronym and the crate bytes (both MIT).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/acronym",
+      "https://crates.io/crates/bytes"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-03",
+    "category": "multi_source",
+    "question": "Name one Homebrew formula and one Rust crate that are both licensed as Apache-2.0 OR MIT, in that order.",
+    "expected_answer": "Any valid pair, for example the Homebrew formula ada-url and the crate fastrand (both Apache-2.0 OR MIT).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/ada-url",
+      "https://crates.io/crates/fastrand"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-04",
+    "category": "multi_source",
+    "question": "Do the Homebrew formula act and the crate darling use the same license?",
+    "expected_answer": "Yes. Both are MIT.",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/act",
+      "https://crates.io/crates/darling"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-05",
+    "category": "multi_source",
+    "question": "How does the license of the Homebrew formula a2ps differ from the license of the crate ahash?",
+    "expected_answer": "a2ps uses GPL-3.0-or-later; ahash uses MIT OR Apache-2.0.",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/a2ps",
+      "https://crates.io/crates/ahash"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-06",
+    "category": "multi_source",
+    "question": "Do the Homebrew formula abseil and the F-Droid app app.knotwork.android use the same license?",
+    "expected_answer": "Yes. Both are Apache 2.0 (Homebrew writes Apache-2.0, F-Droid writes Apache License 2.0).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abseil",
+      "https://f-droid.org/en/packages/app.knotwork.android/"
+    ],
+    "sites": [
+      "homebrew",
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-01",
+    "category": "multi_hop",
+    "question": "What license does ant, which the abcl formula lists as a build dependency, use?",
+    "expected_answer": "Apache-2.0",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abcl",
+      "https://formulae.brew.sh/formula/ant"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-02",
+    "category": "multi_hop",
+    "question": "Which license applies to aarch64-elf-binutils, a dependency of the aarch64-elf-gcc formula?",
+    "expected_answer": "GPL-3.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/aarch64-elf-gcc",
+      "https://formulae.brew.sh/formula/aarch64-elf-binutils"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-03",
+    "category": "multi_hop",
+    "question": "Under what license is any2fasta, a dependency of the abricate formula, distributed?",
+    "expected_answer": "GPL-3.0-only",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abricate",
+      "https://formulae.brew.sh/formula/any2fasta"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-04",
+    "category": "multi_hop",
+    "question": "What license does adplug, which the adplay formula depends on, use?",
+    "expected_answer": "LGPL-2.1-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/adplay",
+      "https://formulae.brew.sh/formula/adplug"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-05",
+    "category": "multi_hop",
+    "question": "What license does adns, which the apachetop formula depends on, use?",
+    "expected_answer": "GPL-3.0-or-later AND LGPL-2.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/apachetop",
+      "https://formulae.brew.sh/formula/adns"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-06",
+    "category": "multi_hop",
+    "question": "Which license covers adwaita-icon-theme, a dependency of the aravis formula?",
+    "expected_answer": "LGPL-3.0-or-later OR CC-BY-SA-3.0",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/aravis",
+      "https://formulae.brew.sh/formula/adwaita-icon-theme"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-07",
+    "category": "multi_hop",
+    "question": "What license does arpack, which the armadillo formula depends on, use?",
+    "expected_answer": "BSD-3-Clause",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/armadillo",
+      "https://formulae.brew.sh/formula/arpack"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-08",
+    "category": "multi_hop",
+    "question": "What license does asciidoctor, which the ascii formula depends on, use?",
+    "expected_answer": "MIT",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/ascii",
+      "https://formulae.brew.sh/formula/asciidoctor"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ls-01",
+    "category": "listing",
+    "question": "List the crates in the crawled pages that are licensed as Unlicense OR MIT.",
+    "expected_answer": "aho-corasick, byteorder and memchr.",
+    "source_urls": [
+      "https://crates.io/crates/aho-corasick",
+      "https://crates.io/crates/byteorder",
+      "https://crates.io/crates/memchr"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ls-02",
+    "category": "listing",
+    "question": "List the F-Droid apps in the crawled pages that are released under the Mozilla Public License 2.0.",
+    "expected_answer": "com.unciv.app, com.bringyour.network and sh.fhs.ksre.",
+    "source_urls": [
+      "https://f-droid.org/en/packages/com.unciv.app/",
+      "https://f-droid.org/en/packages/com.bringyour.network/",
+      "https://f-droid.org/en/packages/sh.fhs.ksre/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-01",
+    "category": "unanswerable",
+    "question": "How many times was the abcl formula installed in the last 7 days?",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-02",
+    "category": "unanswerable",
+    "question": "Which F-Droid app has the most stars on GitHub?",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-03",
+    "category": "unanswerable",
+    "question": "What is the phone number of the maintainer of the clap_derive crate?",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-04",
+    "category": "unanswerable",
+    "question": "What is the average user rating of the F-Droid app biz.binarysolutions.healthybatterycharging?",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+    }
+]
