@@ -212,6 +212,13 @@ button.small {
 .panel .toolbar {
   margin: 8px 0 4px;
 }
+.toolbar input[aria-label='Question'] {
+  flex: 1 1 360px;
+}
+.answer {
+  margin: 12px 0;
+  line-height: 1.5;
+}
 
 /* ---------- Sign-in page ---------- */
 .auth {

@@ -17,7 +17,7 @@ export default function AskPage() {
     <main>
       <AppNav />
       <h1>Ask</h1>
-      <form onSubmit={submit} className='search-form'>
+      <form onSubmit={submit} className='toolbar'>
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
