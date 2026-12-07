@@ -1,8 +1,14 @@
 from scraper.common.config import Settings
 
 PHASE2_VARS = [
-    'RAG_ENABLED', 'GRAPH_ENABLED', 'EMBED_PROVIDER', 'CHAT_PROVIDER', 'EMBED_DIM',
-    'CHAT_MODEL', 'EXTRACT_MODEL', 'QA_WAIT_S',
+    'RAG_ENABLED',
+    'GRAPH_ENABLED',
+    'EMBED_PROVIDER',
+    'CHAT_PROVIDER',
+    'EMBED_DIM',
+    'CHAT_MODEL',
+    'EXTRACT_MODEL',
+    'QA_WAIT_S',
 ]
 
 
