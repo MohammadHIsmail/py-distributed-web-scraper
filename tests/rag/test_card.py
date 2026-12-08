@@ -2,15 +2,22 @@ from scraper.rag.card import card
 from scraper.rag.chunking import chunk_version
 
 FIELDS = {
-    'name': 'Homebrew Formulae', 'license': 'MIT', 'keywords': ['buffers', 'io'],
-    'categories': ['Data structures'], 'dependencies': [f'dep{i}' for i in range(40)],
+    'name': 'Homebrew Formulae',
+    'license': 'MIT',
+    'keywords': ['buffers', 'io'],
+    'categories': ['Data structures'],
+    'dependencies': [f'dep{i}' for i in range(40)],
     'description': 'x' * 400,
 }
 
 
 def version(fields, site='crates', url='https://crates.io/crates/bytes'):
     return {
-        'version_id': 7, 'title': 'bytes v1.12.2', 'site_key': site, 'url': url, 'fields': fields,
+        'version_id': 7,
+        'title': 'bytes v1.12.2',
+        'site_key': site,
+        'url': url,
+        'fields': fields,
         'blocks': [
             {'type': 'heading', 'level': 1, 'text': 'bytes v1.12.2', 'data': {}},
             {'type': 'paragraph', 'text': 'Types and traits for working with bytes.', 'data': {}},
@@ -48,7 +55,13 @@ def test_pages_that_are_not_packages_get_no_card():
 
 
 def test_kind_words_follow_the_site():
-    brew = card(version({'license': 'GPL-3.0-or-later'}, 'homebrew', 'https://formulae.brew.sh/formula/a2ps'))
+    brew = card(
+        version(
+            {'license': 'GPL-3.0-or-later'}, 'homebrew', 'https://formulae.brew.sh/formula/a2ps'
+        )
+    )
     assert brew == ('a2ps', ['Kind: Homebrew formula', 'License: GPL-3.0-or-later'])
-    app = card(version({'license': 'MIT License'}, 'fdroid', 'https://f-droid.org/en/packages/bim.app/'))
+    app = card(
+        version({'license': 'MIT License'}, 'fdroid', 'https://f-droid.org/en/packages/bim.app/')
+    )
     assert app[0] == 'bim.app' and app[1][0] == 'Kind: F-Droid app'
