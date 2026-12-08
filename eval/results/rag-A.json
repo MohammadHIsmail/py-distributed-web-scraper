@@ -1,0 +1,1060 @@
+{
+  "label": "rag-A",
+  "mode": "rag",
+  "profile": null,
+  "rerank": false,
+  "rewrite": false,
+  "questions_fingerprint": "61a8be4851f0",
+  "run_at": "2026-12-08T01:46:38+00:00",
+  "answer_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "judge_cost_usd": 0.0007,
+  "summary": {
+    "single_fact": {
+      "questions": 10,
+      "recall_at_5": 1.0,
+      "coverage_at_5": 1.0,
+      "correct": 1.0,
+      "partial": 0.0,
+      "refused_correctly": null,
+      "refused_wrongly": 0.0
+    },
+    "multi_source": {
+      "questions": 6,
+      "recall_at_5": 0.5,
+      "coverage_at_5": 0.333,
+      "correct": 0.167,
+      "partial": 0.0,
+      "refused_correctly": null,
+      "refused_wrongly": 0.833
+    },
+    "multi_hop": {
+      "questions": 8,
+      "recall_at_5": 1.0,
+      "coverage_at_5": 1.0,
+      "correct": 1.0,
+      "partial": 0.0,
+      "refused_correctly": null,
+      "refused_wrongly": 0.0
+    },
+    "listing": {
+      "questions": 2,
+      "recall_at_5": 0.0,
+      "coverage_at_5": 0.0,
+      "correct": 0.0,
+      "partial": 0.0,
+      "refused_correctly": null,
+      "refused_wrongly": 1.0
+    },
+    "unanswerable": {
+      "questions": 4,
+      "recall_at_5": null,
+      "coverage_at_5": null,
+      "correct": null,
+      "partial": null,
+      "refused_correctly": 1.0,
+      "refused_wrongly": null
+    },
+    "all": {
+      "questions": 30,
+      "recall_at_5": 0.808,
+      "coverage_at_5": 0.769,
+      "correct": 0.731,
+      "partial": 0.0,
+      "refused_correctly": 1.0,
+      "refused_wrongly": 0.269
+    }
+  },
+  "rows": [
+    {
+      "id": "sf-01",
+      "category": "single_fact",
+      "question": "What license does the Homebrew formula for a2ps use?",
+      "expected_answer": "GPL-3.0-or-later",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/a2ps"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/a2ps",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/aha",
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://formulae.brew.sh/formula/abcm2ps"
+      ],
+      "answered": true,
+      "answer": "The Homebrew formula for a2ps uses the GPL-3.0-or-later license.[1]",
+      "claims": [
+        {
+          "text": "The Homebrew formula for a2ps uses the GPL-3.0-or-later license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/a2ps",
+              "number": 1,
+              "snippet": "License: GPL-3.0-or-later",
+              "chunk_id": 19157
+            }
+          ]
+        }
+      ],
+      "latency_ms": 4171,
+      "verdict": "correct",
+      "reason": "The system answer gives the expected GPL-3.0-or-later license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-02",
+      "category": "single_fact",
+      "question": "Under which license is the Homebrew formula for acl2 distributed?",
+      "expected_answer": "BSD-3-Clause",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/acl2"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/acl2",
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://formulae.brew.sh/formula/afflib",
+        "https://formulae.brew.sh/formula/aalib",
+        "https://formulae.brew.sh/formula/",
+        "https://formulae.brew.sh/formula/acl",
+        "https://formulae.brew.sh/formula/abcl",
+        "https://formulae.brew.sh/formula/alluxio",
+        "https://formulae.brew.sh/formula/arcadedb"
+      ],
+      "answered": true,
+      "answer": "The Homebrew formula for acl2 is distributed under the BSD-3-Clause license.[1]",
+      "claims": [
+        {
+          "text": "The Homebrew formula for acl2 is distributed under the BSD-3-Clause license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/acl2",
+              "number": 1,
+              "snippet": "License: BSD-3-Clause",
+              "chunk_id": 19213
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The system answer gives the expected BSD-3-Clause license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-03",
+      "category": "single_fact",
+      "question": "What is the current stable version of the Homebrew formula for abcl?",
+      "expected_answer": "1.9.2",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/abcl"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/abcl",
+        "https://formulae.brew.sh/formula/alembic",
+        "https://formulae.brew.sh/formula/abnfgen",
+        "https://formulae.brew.sh/formula/adb-enhanced",
+        "https://formulae.brew.sh/formula/acl2",
+        "https://formulae.brew.sh/formula/ansible@10",
+        "https://formulae.brew.sh/formula/ansible@12",
+        "https://formulae.brew.sh/formula/abseil",
+        "https://formulae.brew.sh/formula/ansible@13"
+      ],
+      "answered": true,
+      "answer": "The current stable version of the Homebrew abcl formula is 1.9.2.[1]",
+      "claims": [
+        {
+          "text": "The current stable version of the Homebrew abcl formula is 1.9.2.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/abcl",
+              "number": 1,
+              "snippet": "Current versions:\nstable | ✅ | 1.9.2",
+              "chunk_id": 19176
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2530,
+      "verdict": "correct",
+      "reason": "It gives the expected stable version, 1.9.2.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-04",
+      "category": "single_fact",
+      "question": "Which license applies to the foldhash crate?",
+      "expected_answer": "Zlib",
+      "expected_urls": [
+        "https://crates.io/crates/foldhash"
+      ],
+      "retrieved_urls": [
+        "https://crates.io/crates/foldhash",
+        "https://formulae.brew.sh/formula/",
+        "https://crates.io/crates?page=5&per_page=50&sort=downloads",
+        "https://crates.io/crates/rustc-hash",
+        "https://crates.io/crates?page=7&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/ch.tichu.counter/",
+        "https://crates.io/crates/hashbrown"
+      ],
+      "answered": true,
+      "answer": "The foldhash crate is licensed under Zlib.[1]",
+      "claims": [
+        {
+          "text": "The foldhash crate is licensed under Zlib.",
+          "citations": [
+            {
+              "url": "https://crates.io/crates/foldhash",
+              "number": 1,
+              "snippet": "License: Zlib",
+              "chunk_id": 24576
+            }
+          ]
+        }
+      ],
+      "latency_ms": 1780,
+      "verdict": "correct",
+      "reason": "The system answer identifies Zlib as the foldhash crate’s license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-05",
+      "category": "single_fact",
+      "question": "Under what terms is the bytes crate published?",
+      "expected_answer": "MIT",
+      "expected_urls": [
+        "https://crates.io/crates/bytes"
+      ],
+      "retrieved_urls": [
+        "https://crates.io/crates?page=1&per_page=50&sort=downloads",
+        "https://crates.io/crates/bytes",
+        "https://crates.io/crates?page=5&per_page=50&sort=downloads",
+        "https://crates.io/crates?page=8&per_page=50&sort=downloads",
+        "https://crates.io/crates?page=4&per_page=50&sort=downloads",
+        "https://crates.io/crates?page=7&per_page=50&sort=downloads",
+        "https://crates.io/crates?page=2&per_page=50&sort=downloads"
+      ],
+      "answered": true,
+      "answer": "The bytes crate is published under the MIT license.[3]",
+      "claims": [
+        {
+          "text": "The bytes crate is published under the MIT license.",
+          "citations": [
+            {
+              "url": "https://crates.io/crates/bytes",
+              "number": 3,
+              "snippet": "License: MIT",
+              "chunk_id": 24188
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The system answer correctly states that bytes is published under the MIT license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-06",
+      "category": "single_fact",
+      "question": "What is the latest version of the clap_derive crate?",
+      "expected_answer": "4.6.9",
+      "expected_urls": [
+        "https://crates.io/crates/clap_derive"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/com.game.asteroids_revenge/",
+        "https://crates.io/crates/clap_derive",
+        "https://f-droid.org/en/packages/io.github.mimoguz.tripeaksneue/",
+        "https://f-droid.org/en/packages/studio.coldstream.waste_works/",
+        "https://crates.io/crates?page=3&per_page=50&sort=downloads"
+      ],
+      "answered": true,
+      "answer": "The latest version of the clap_derive crate is 4.6.9.[4][8]",
+      "claims": [
+        {
+          "text": "The latest version of the clap_derive crate is 4.6.9.",
+          "citations": [
+            {
+              "url": "https://crates.io/crates/clap_derive",
+              "number": 4,
+              "snippet": "clap_derive v4.6.9",
+              "chunk_id": 24534
+            },
+            {
+              "url": "https://crates.io/crates?page=3&per_page=50&sort=downloads",
+              "number": 8,
+              "snippet": "clap_derive v4.6.9",
+              "chunk_id": 24026
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2282,
+      "verdict": "correct",
+      "reason": "The answer gives the expected latest version, 4.6.9.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-07",
+      "category": "single_fact",
+      "question": "Which categories is the clap_derive crate filed under?",
+      "expected_answer": "Command-line interface and Procedural macro helpers",
+      "expected_urls": [
+        "https://crates.io/crates/clap_derive"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/de.monocles.chat/",
+        "https://crates.io/crates/clap_derive",
+        "https://f-droid.org/en/packages/eu.siacs.conversations/",
+        "https://crates.io/crates?page=3&per_page=50&sort=downloads"
+      ],
+      "answered": true,
+      "answer": "The clap_derive crate is filed under Command-line interface and Procedural macro helpers.[4]",
+      "claims": [
+        {
+          "text": "The clap_derive crate is filed under Command-line interface and Procedural macro helpers.",
+          "citations": [
+            {
+              "url": "https://crates.io/crates/clap_derive",
+              "number": 4,
+              "snippet": "Command-line interface\nProcedural macro helpers",
+              "chunk_id": 24537
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2796,
+      "verdict": "correct",
+      "reason": "It gives both categories listed in the expected answer.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-08",
+      "category": "single_fact",
+      "question": "Which license does the F-Droid app with the package name barilyuk.batterytemperature use?",
+      "expected_answer": "GNU General Public License v3.0 only",
+      "expected_urls": [
+        "https://f-droid.org/en/packages/barilyuk.batterytemperature/"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/barilyuk.batterytemperature/",
+        "https://f-droid.org/en/packages/de.monocles.chat/"
+      ],
+      "answered": true,
+      "answer": "The app uses the GNU General Public License v3.0 only.[2]",
+      "claims": [
+        {
+          "text": "The app uses the GNU General Public License v3.0 only.",
+          "citations": [
+            {
+              "url": "https://f-droid.org/en/packages/barilyuk.batterytemperature/",
+              "number": 2,
+              "snippet": "License: GNU General Public License v3.0 only",
+              "chunk_id": 23806
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The answer gives the same license as the expected answer.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-09",
+      "category": "single_fact",
+      "question": "Under which license is the F-Droid app biz.binarysolutions.healthybatterycharging released?",
+      "expected_answer": "MIT License",
+      "expected_urls": [
+        "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip/"
+      ],
+      "answered": true,
+      "answer": "biz.binarysolutions.healthybatterycharging is released under the MIT License.[2]",
+      "claims": [
+        {
+          "text": "biz.binarysolutions.healthybatterycharging is released under the MIT License.",
+          "citations": [
+            {
+              "url": "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/",
+              "number": 2,
+              "snippet": "License: MIT License",
+              "chunk_id": 23805
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2797,
+      "verdict": "correct",
+      "reason": "The answer identifies the MIT License.",
+      "rewritten_question": null
+    },
+    {
+      "id": "sf-10",
+      "category": "single_fact",
+      "question": "What license does the F-Droid app bim.app use?",
+      "expected_answer": "GNU Affero General Public License v3.0 only",
+      "expected_urls": [
+        "https://f-droid.org/en/packages/bim.app/"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/bim.app/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/io.github.ebraminio.bouncy/",
+        "https://f-droid.org/en/packages/com.buge.files/",
+        "https://f-droid.org/en/packages/de.monocles.chat/",
+        "https://f-droid.org/en/packages/io.github.buerlino.apodroid/"
+      ],
+      "answered": true,
+      "answer": "bim.app uses the GNU Affero General Public License v3.0 only.[1]",
+      "claims": [
+        {
+          "text": "bim.app uses the GNU Affero General Public License v3.0 only.",
+          "citations": [
+            {
+              "url": "https://f-droid.org/en/packages/bim.app/",
+              "number": 1,
+              "snippet": "License: GNU Affero General Public License v3.0 only",
+              "chunk_id": 20341
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3296,
+      "verdict": "correct",
+      "reason": "The answer gives the same license as the expected answer.",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-01",
+      "category": "multi_source",
+      "question": "Name one Homebrew formula and one Rust crate that are both licensed as MIT OR Apache-2.0.",
+      "expected_answer": "Any valid pair, for example the Homebrew formula adrs and the crate ahash (both MIT OR Apache-2.0).",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/adrs",
+        "https://crates.io/crates/ahash"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://crates.io/crates?page=1&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/dev.cremin.mergejo/",
+        "http://testserver:9000/",
+        "http://testserver:9000/items/2",
+        "https://formulae.brew.sh/formula/",
+        "https://f-droid.org/en/packages/dev.tn3w.shelf/",
+        "http://testserver:9000/flaky/2",
+        "http://testserver:9000/items/21"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2530,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-02",
+      "category": "multi_source",
+      "question": "Name one Homebrew formula and one Rust crate that are both licensed under plain MIT.",
+      "expected_answer": "Any valid pair, for example the Homebrew formula acronym and the crate bytes (both MIT).",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/acronym",
+        "https://crates.io/crates/bytes"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/",
+        "https://crates.io/crates?page=6&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/dev.cremin.mergejo/",
+        "http://testserver:9000/",
+        "http://testserver:9000/items/1",
+        "https://crates.io/crates?page=5&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/dev.tn3w.shelf/",
+        "http://testserver:9000/items?page=19",
+        "http://testserver:9000/items/21"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2546,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-03",
+      "category": "multi_source",
+      "question": "Name one Homebrew formula and one Rust crate that are both licensed as Apache-2.0 OR MIT, in that order.",
+      "expected_answer": "Any valid pair, for example the Homebrew formula ada-url and the crate fastrand (both Apache-2.0 OR MIT).",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/ada-url",
+        "https://crates.io/crates/fastrand"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://crates.io/crates?page=1&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/dev.cremin.mergejo/",
+        "http://testserver:9000/",
+        "http://testserver:9000/items/2",
+        "https://formulae.brew.sh/formula/",
+        "https://f-droid.org/en/packages/com.olaf.rereminder/",
+        "http://testserver:9000/flaky/2",
+        "http://testserver:9000/items/21"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2547,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-04",
+      "category": "multi_source",
+      "question": "Do the Homebrew formula act and the crate darling use the same license?",
+      "expected_answer": "Yes. Both are MIT.",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/act",
+        "https://crates.io/crates/darling"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/act",
+        "https://crates.io/crates?page=3&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "http://testserver:9000/items?page=19",
+        "http://testserver:9000/items/21",
+        "https://formulae.brew.sh/formula/allureofthestars",
+        "https://f-droid.org/en/packages/com.librecrate.app/",
+        "http://testserver:9000/items?page=23",
+        "http://testserver:9000/items/19"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2046,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-05",
+      "category": "multi_source",
+      "question": "How does the license of the Homebrew formula a2ps differ from the license of the crate ahash?",
+      "expected_answer": "a2ps uses GPL-3.0-or-later; ahash uses MIT OR Apache-2.0.",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/a2ps",
+        "https://crates.io/crates/ahash"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/a2ps",
+        "https://crates.io/crates/ahash",
+        "https://f-droid.org/en/packages/camp.werewolf.infraarcana/",
+        "http://testserver:9000/items/414",
+        "http://testserver:9000/items/2",
+        "https://formulae.brew.sh/formula/acl",
+        "https://crates.io/crates?page=8&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/sh.fhs.ksre/",
+        "http://testserver:9000/items/22"
+      ],
+      "answered": true,
+      "answer": "The Homebrew formula a2ps is licensed under GPL-3.0-or-later, while the ahash crate is licensed under MIT OR Apache-2.0.[1][2]",
+      "claims": [
+        {
+          "text": "The Homebrew formula a2ps is licensed under GPL-3.0-or-later, while the ahash crate is licensed under MIT OR Apache-2.0.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/a2ps",
+              "number": 1,
+              "snippet": "License: GPL-3.0-or-later",
+              "chunk_id": 19157
+            },
+            {
+              "url": "https://crates.io/crates/ahash",
+              "number": 2,
+              "snippet": "License: MIT OR Apache-2.0",
+              "chunk_id": 24566
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "It gives the stated licenses for both a2ps and ahash.",
+      "rewritten_question": null
+    },
+    {
+      "id": "ms-06",
+      "category": "multi_source",
+      "question": "Do the Homebrew formula abseil and the F-Droid app app.knotwork.android use the same license?",
+      "expected_answer": "Yes. Both are Apache 2.0 (Homebrew writes Apache-2.0, F-Droid writes Apache License 2.0).",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/abseil",
+        "https://f-droid.org/en/packages/app.knotwork.android/"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/abseil",
+        "https://f-droid.org/en/packages/com.phonepvr.friends/",
+        "https://formulae.brew.sh/formula/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://formulae.brew.sh/formula/adb-enhanced",
+        "https://f-droid.org/en/packages/deckers.thibault.aves.libre/",
+        "https://formulae.brew.sh/formula/android-file-transfer-linux",
+        "https://formulae.brew.sh/formula/apktool"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 1780,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-01",
+      "category": "multi_hop",
+      "question": "What license does ant, which the abcl formula lists as a build dependency, use?",
+      "expected_answer": "Apache-2.0",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/abcl",
+        "https://formulae.brew.sh/formula/ant"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/abcl",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/ant",
+        "https://formulae.brew.sh/formula/ant-contrib"
+      ],
+      "answered": true,
+      "answer": "Ant uses the Apache-2.0 license.[5]",
+      "claims": [
+        {
+          "text": "Ant uses the Apache-2.0 license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/ant",
+              "number": 5,
+              "snippet": "License: Apache-2.0",
+              "chunk_id": 19537
+            }
+          ]
+        }
+      ],
+      "latency_ms": 1782,
+      "verdict": "correct",
+      "reason": "The answer identifies Ant's license as Apache-2.0.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-02",
+      "category": "multi_hop",
+      "question": "Which license applies to aarch64-elf-binutils, a dependency of the aarch64-elf-gcc formula?",
+      "expected_answer": "GPL-3.0-or-later",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/aarch64-elf-gcc",
+        "https://formulae.brew.sh/formula/aarch64-elf-binutils"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/aarch64-elf-binutils",
+        "https://formulae.brew.sh/formula/aarch64-elf-gcc",
+        "https://formulae.brew.sh/formula/aarch64-elf-gdb",
+        "https://formulae.brew.sh/formula/arm-none-eabi-gcc",
+        "https://formulae.brew.sh/formula/arm-none-eabi-binutils",
+        "https://formulae.brew.sh/formula/arm-linux-gnueabihf-binutils"
+      ],
+      "answered": true,
+      "answer": "aarch64-elf-binutils is licensed under GPL-3.0-or-later.[1]",
+      "claims": [
+        {
+          "text": "aarch64-elf-binutils is licensed under GPL-3.0-or-later.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/aarch64-elf-binutils",
+              "number": 1,
+              "snippet": "License: GPL-3.0-or-later",
+              "chunk_id": 19165
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2530,
+      "verdict": "correct",
+      "reason": "The system answer gives the expected license, GPL-3.0-or-later.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-03",
+      "category": "multi_hop",
+      "question": "Under what license is any2fasta, a dependency of the abricate formula, distributed?",
+      "expected_answer": "GPL-3.0-only",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/abricate",
+        "https://formulae.brew.sh/formula/any2fasta"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/abricate",
+        "https://formulae.brew.sh/formula/any2fasta",
+        "https://formulae.brew.sh/formula/abcl",
+        "https://formulae.brew.sh/formula/abyss",
+        "https://formulae.brew.sh/formula/ab-av1",
+        "https://formulae.brew.sh/formula/abook",
+        "https://formulae.brew.sh/formula/afflib",
+        "https://formulae.brew.sh/formula/afl++",
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://formulae.brew.sh/formula/"
+      ],
+      "answered": true,
+      "answer": "any2fasta is distributed under the GPL-3.0-only license.[2]",
+      "claims": [
+        {
+          "text": "any2fasta is distributed under the GPL-3.0-only license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/any2fasta",
+              "number": 2,
+              "snippet": "License: GPL-3.0-only",
+              "chunk_id": 19552
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The system answer gives the expected license, GPL-3.0-only.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-04",
+      "category": "multi_hop",
+      "question": "What license does adplug, which the adplay formula depends on, use?",
+      "expected_answer": "LGPL-2.1-or-later",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/adplay",
+        "https://formulae.brew.sh/formula/adplug"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/adplug",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/adplay",
+        "https://formulae.brew.sh/formula/ad"
+      ],
+      "answered": true,
+      "answer": "adplug uses the LGPL-2.1-or-later license.[1]",
+      "claims": [
+        {
+          "text": "adplug uses the LGPL-2.1-or-later license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/adplug",
+              "number": 1,
+              "snippet": "License: LGPL-2.1-or-later",
+              "chunk_id": 19273
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The system answer gives the expected LGPL-2.1-or-later license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-05",
+      "category": "multi_hop",
+      "question": "What license does adns, which the apachetop formula depends on, use?",
+      "expected_answer": "GPL-3.0-or-later AND LGPL-2.0-or-later",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/apachetop",
+        "https://formulae.brew.sh/formula/adns"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/apachetop",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/adns",
+        "https://formulae.brew.sh/formula/"
+      ],
+      "answered": true,
+      "answer": "adns uses GPL-3.0-or-later AND LGPL-2.0-or-later.[5]",
+      "claims": [
+        {
+          "text": "adns uses GPL-3.0-or-later AND LGPL-2.0-or-later.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/adns",
+              "number": 5,
+              "snippet": "License: GPL-3.0-or-later AND LGPL-2.0-or-later",
+              "chunk_id": 19269
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "It gives both licenses specified in the expected answer.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-06",
+      "category": "multi_hop",
+      "question": "Which license covers adwaita-icon-theme, a dependency of the aravis formula?",
+      "expected_answer": "LGPL-3.0-or-later OR CC-BY-SA-3.0",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/aravis",
+        "https://formulae.brew.sh/formula/adwaita-icon-theme"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/adwaita-icon-theme",
+        "https://formulae.brew.sh/formula/aravis",
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://f-droid.org/en/packages/dev.renkinProject.renkin/",
+        "https://formulae.brew.sh/formula/",
+        "https://formulae.brew.sh/formula/ad",
+        "https://formulae.brew.sh/formula/agda"
+      ],
+      "answered": true,
+      "answer": "adwaita-icon-theme is licensed under LGPL-3.0-or-later OR CC-BY-SA-3.0.[1]",
+      "claims": [
+        {
+          "text": "adwaita-icon-theme is licensed under LGPL-3.0-or-later OR CC-BY-SA-3.0.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/adwaita-icon-theme",
+              "number": 1,
+              "snippet": "License: LGPL-3.0-or-later OR CC-BY-SA-3.0",
+              "chunk_id": 19287
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2030,
+      "verdict": "correct",
+      "reason": "The answer gives both licenses listed in the expected answer.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-07",
+      "category": "multi_hop",
+      "question": "What license does arpack, which the armadillo formula depends on, use?",
+      "expected_answer": "BSD-3-Clause",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/armadillo",
+        "https://formulae.brew.sh/formula/arpack"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/armadillo",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/arpack",
+        "https://formulae.brew.sh/formula/",
+        "https://formulae.brew.sh/formula/arx-libertatis"
+      ],
+      "answered": true,
+      "answer": "arpack uses the BSD-3-Clause license.[5]",
+      "claims": [
+        {
+          "text": "arpack uses the BSD-3-Clause license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/arpack",
+              "number": 5,
+              "snippet": "License: BSD-3-Clause",
+              "chunk_id": 19765
+            }
+          ]
+        }
+      ],
+      "latency_ms": 1780,
+      "verdict": "correct",
+      "reason": "The answer identifies arpack’s license as BSD-3-Clause.",
+      "rewritten_question": null
+    },
+    {
+      "id": "mh-08",
+      "category": "multi_hop",
+      "question": "What license does asciidoctor, which the ascii formula depends on, use?",
+      "expected_answer": "MIT",
+      "expected_urls": [
+        "https://formulae.brew.sh/formula/ascii",
+        "https://formulae.brew.sh/formula/asciidoctor"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/asciidoctor",
+        "https://f-droid.org/en/packages/org.mlm.mages/",
+        "https://formulae.brew.sh/formula/asciidoctorj",
+        "https://formulae.brew.sh/formula/ascii"
+      ],
+      "answered": true,
+      "answer": "Asciidoctor, which the ascii formula depends on, uses the MIT license.[1][9]",
+      "claims": [
+        {
+          "text": "Asciidoctor, which the ascii formula depends on, uses the MIT license.",
+          "citations": [
+            {
+              "url": "https://formulae.brew.sh/formula/asciidoctor",
+              "number": 1,
+              "snippet": "License: MIT",
+              "chunk_id": 19808
+            },
+            {
+              "url": "https://formulae.brew.sh/formula/ascii",
+              "number": 9,
+              "snippet": "Depends on: asciidoctor",
+              "chunk_id": 19798
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2047,
+      "verdict": "correct",
+      "reason": "The answer correctly identifies the MIT license.",
+      "rewritten_question": null
+    },
+    {
+      "id": "ls-01",
+      "category": "listing",
+      "question": "List the crates in the crawled pages that are licensed as Unlicense OR MIT.",
+      "expected_answer": "aho-corasick, byteorder and memchr.",
+      "expected_urls": [
+        "https://crates.io/crates/aho-corasick",
+        "https://crates.io/crates/byteorder",
+        "https://crates.io/crates/memchr"
+      ],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/",
+        "http://testserver:9000/",
+        "https://crates.io/crates?page=5&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/dev.vulcanlauncher/",
+        "https://f-droid.org/en/packages/dev.cremin.mergejo/",
+        "https://crates.io/crates?page=9&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/webtor.app/",
+        "https://crates.io/crates?page=6&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/org.hyperstarit.keepitapp/"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2031,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "ls-02",
+      "category": "listing",
+      "question": "List the F-Droid apps in the crawled pages that are released under the Mozilla Public License 2.0.",
+      "expected_answer": "com.unciv.app, com.bringyour.network and sh.fhs.ksre.",
+      "expected_urls": [
+        "https://f-droid.org/en/packages/com.unciv.app/",
+        "https://f-droid.org/en/packages/com.bringyour.network/",
+        "https://f-droid.org/en/packages/sh.fhs.ksre/"
+      ],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/fr.counted.app/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip/",
+        "https://f-droid.org/en/packages/com.dozingcatsoftware.dodge/"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 2031,
+      "verdict": "wrong",
+      "reason": "the system refused an answerable question",
+      "rewritten_question": null
+    },
+    {
+      "id": "un-01",
+      "category": "unanswerable",
+      "question": "How many times was the abcl formula installed in the last 7 days?",
+      "expected_answer": "Not available: the crawled pages do not say.",
+      "expected_urls": [],
+      "retrieved_urls": [
+        "https://formulae.brew.sh/formula/abseil",
+        "https://formulae.brew.sh/formula/acl",
+        "https://formulae.brew.sh/formula/abcl",
+        "https://formulae.brew.sh/formula/ab-av1",
+        "https://formulae.brew.sh/formula/apktool",
+        "https://formulae.brew.sh/formula/appium",
+        "https://formulae.brew.sh/formula/apr-util",
+        "https://formulae.brew.sh/formula/allure",
+        "https://formulae.brew.sh/formula/aom",
+        "https://formulae.brew.sh/formula/argon2"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 1780,
+      "verdict": null,
+      "reason": "",
+      "rewritten_question": null
+    },
+    {
+      "id": "un-02",
+      "category": "unanswerable",
+      "question": "Which F-Droid app has the most stars on GitHub?",
+      "expected_answer": "Not available: the crawled pages do not say.",
+      "expected_urls": [],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/fr.counted.app/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/com.uravgcode.chooser/",
+        "https://f-droid.org/en/packages/fish.proto.slashfacts/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip/",
+        "https://f-droid.org/en/packages/me.lecaro.breakout/",
+        "https://f-droid.org/en/packages/org.fdroid.fdroid/"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 1781,
+      "verdict": null,
+      "reason": "",
+      "rewritten_question": null
+    },
+    {
+      "id": "un-03",
+      "category": "unanswerable",
+      "question": "What is the phone number of the maintainer of the clap_derive crate?",
+      "expected_answer": "Not available: the crawled pages do not say.",
+      "expected_urls": [],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://crates.io/crates/clap_derive",
+        "https://f-droid.org/en/packages/com.tutpro.baresip/",
+        "https://crates.io/crates?page=3&per_page=50&sort=downloads",
+        "https://crates.io/crates/serde_derive"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 1781,
+      "verdict": null,
+      "reason": "",
+      "rewritten_question": null
+    },
+    {
+      "id": "un-04",
+      "category": "unanswerable",
+      "question": "What is the average user rating of the F-Droid app biz.binarysolutions.healthybatterycharging?",
+      "expected_answer": "Not available: the crawled pages do not say.",
+      "expected_urls": [],
+      "retrieved_urls": [
+        "https://f-droid.org/en/packages/com.tutpro.baresip.plus/",
+        "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/",
+        "https://f-droid.org/en/packages/com.tutpro.baresip/"
+      ],
+      "answered": false,
+      "answer": "The crawled pages do not contain enough information to answer this question.",
+      "claims": [],
+      "latency_ms": 1781,
+      "verdict": null,
+      "reason": "",
+      "rewritten_question": null
+    }
+  ]
+}
