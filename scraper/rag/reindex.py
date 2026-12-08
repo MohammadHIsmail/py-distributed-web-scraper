@@ -22,11 +22,18 @@ def main() -> None:
     parser.add_argument(
         '--all', action='store_true', help='also re-queue versions that already have chunks'
     )
+    parser.add_argument(
+        '--profile',
+        choices=['A', 'B'],
+        default=None,
+        help='chunking profile (default: CHUNK_PROFILE)',
+    )
     args = parser.parse_args()
+    profile = args.profile or get_settings().chunk_profile
     with pool().connection() as conn:
-        ids = pending_versions(conn, get_settings().chunk_profile, args.all)
+        ids = pending_versions(conn, profile, args.all)
     for version_id in ids:
-        enqueue_index(version_id)
+        enqueue_index(version_id, profile)
     print(f'queued {len(ids)} versions')
 
 

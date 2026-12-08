@@ -49,7 +49,7 @@ def handle(request_id: str) -> None:
             conn,
             req['question'],
             vectors[0],
-            profile=s.chunk_profile,
+            profile=options.get('profile') or s.chunk_profile,
             site=options.get('site'),
             k=options.get('k') or s.retrieve_k,
             rrf_k=s.rrf_k,

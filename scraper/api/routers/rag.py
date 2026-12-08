@@ -14,6 +14,10 @@ class AskBody(BaseModel):
     question: str = Field(min_length=3, max_length=500)
     site: str | None = Field(default=None, max_length=50)
     mode: Literal['rag', 'graph'] = 'rag'  # 'graph' is switched on in Part C
+    profile: Literal['A', 'B'] | None = None
+    rerank: bool = False
+    rewrite: bool = False
+    names: bool = False
 
 
 def need_rag() -> None:
@@ -38,7 +42,14 @@ def ask(body: AskBody, response: Response, user: dict = Depends(current_user)) -
         raise HTTPException(
             status_code=400, detail='graph mode is not enabled (set GRAPH_ENABLED=true)'
         )
-    options = {'site': body.site, 'mode': body.mode}
+    options = {
+        'site': body.site,
+        'mode': body.mode,
+        'profile': body.profile,
+        'rerank': body.rerank,
+        'rewrite': body.rewrite,
+        'names': body.names,
+    }
     request_id = qa.create('ask', body.question, options, user['id'])
     return respond(qa.wait_for(request_id, get_settings().qa_wait_s), response)
 
@@ -59,10 +70,11 @@ def hybrid_search(
     q: str = Query(min_length=1, max_length=300),
     site: str | None = Query(None, max_length=50),
     k: int = Query(10, ge=1, le=50),
+    profile: Literal['A', 'B'] | None = Query(None),
     user: dict = Depends(current_user),
 ) -> dict:
     need_rag()
-    request_id = qa.create('search', q, {'site': site, 'k': k}, user['id'])
+    request_id = qa.create('search', q, {'site': site, 'k': k, 'profile': profile}, user['id'])
     return respond(qa.wait_for(request_id, get_settings().qa_wait_s), response)
 
 

@@ -83,5 +83,6 @@ def retry_dead_letter(dlq_id: int) -> bool:
             )
         conn.execute('UPDATE model_dead_letters SET retried_at = now() WHERE id = %s', (dlq_id,))
     task, queue = RESEND[row['job']]
-    app.send_task(task, args=[row['arg']], queue=queue)
+    args = row['arg'] if isinstance(row['arg'], list) else [row['arg']]
+    app.send_task(task, args=args, queue=queue)
     return True

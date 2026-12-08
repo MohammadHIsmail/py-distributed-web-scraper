@@ -1,11 +1,11 @@
 {
   "label": "rag-A",
   "mode": "rag",
-  "profile": null,
+  "profile": "A",
   "rerank": false,
   "rewrite": false,
   "questions_fingerprint": "61a8be4851f0",
-  "run_at": "2026-12-08T01:46:38+00:00",
+  "run_at": "2026-12-08T04:19:43+00:00",
   "answer_model": "gpt-6-luna",
   "judge_model": "gpt-6-luna",
   "judge_cost_usd": 0.0007,
@@ -96,9 +96,9 @@
           ]
         }
       ],
-      "latency_ms": 4171,
+      "latency_ms": 3344,
       "verdict": "correct",
-      "reason": "The system answer gives the expected GPL-3.0-or-later license.",
+      "reason": "It gives the expected license, GPL-3.0-or-later.",
       "rewritten_question": null
     },
     {
@@ -137,7 +137,7 @@
       ],
       "latency_ms": 2030,
       "verdict": "correct",
-      "reason": "The system answer gives the expected BSD-3-Clause license.",
+      "reason": "The system answer identifies the license as BSD-3-Clause.",
       "rewritten_question": null
     },
     {
@@ -174,9 +174,9 @@
           ]
         }
       ],
-      "latency_ms": 2530,
+      "latency_ms": 1530,
       "verdict": "correct",
-      "reason": "It gives the expected stable version, 1.9.2.",
+      "reason": "The answer gives the expected stable version, 1.9.2.",
       "rewritten_question": null
     },
     {
@@ -197,10 +197,10 @@
         "https://crates.io/crates/hashbrown"
       ],
       "answered": true,
-      "answer": "The foldhash crate is licensed under Zlib.[1]",
+      "answer": "The foldhash crate is licensed under the Zlib license.[1]",
       "claims": [
         {
-          "text": "The foldhash crate is licensed under Zlib.",
+          "text": "The foldhash crate is licensed under the Zlib license.",
           "citations": [
             {
               "url": "https://crates.io/crates/foldhash",
@@ -211,9 +211,9 @@
           ]
         }
       ],
-      "latency_ms": 1780,
+      "latency_ms": 1782,
       "verdict": "correct",
-      "reason": "The system answer identifies Zlib as the foldhash crate’s license.",
+      "reason": "The answer correctly identifies the Zlib license.",
       "rewritten_question": null
     },
     {
@@ -248,9 +248,9 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 1530,
       "verdict": "correct",
-      "reason": "The system answer correctly states that bytes is published under the MIT license.",
+      "reason": "The answer states that the bytes crate is published under the MIT license.",
       "rewritten_question": null
     },
     {
@@ -289,9 +289,9 @@
           ]
         }
       ],
-      "latency_ms": 2282,
+      "latency_ms": 1780,
       "verdict": "correct",
-      "reason": "The answer gives the expected latest version, 4.6.9.",
+      "reason": "The system answer gives the expected latest version, 4.6.9.",
       "rewritten_question": null
     },
     {
@@ -323,7 +323,7 @@
           ]
         }
       ],
-      "latency_ms": 2796,
+      "latency_ms": 2280,
       "verdict": "correct",
       "reason": "It gives both categories listed in the expected answer.",
       "rewritten_question": null
@@ -356,9 +356,9 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 1530,
       "verdict": "correct",
-      "reason": "The answer gives the same license as the expected answer.",
+      "reason": "The system answer gives the same license as the expected answer.",
       "rewritten_question": null
     },
     {
@@ -375,10 +375,10 @@
         "https://f-droid.org/en/packages/com.tutpro.baresip/"
       ],
       "answered": true,
-      "answer": "biz.binarysolutions.healthybatterycharging is released under the MIT License.[2]",
+      "answer": "Healthy Battery Charging is released under the MIT License.[2]",
       "claims": [
         {
-          "text": "biz.binarysolutions.healthybatterycharging is released under the MIT License.",
+          "text": "Healthy Battery Charging is released under the MIT License.",
           "citations": [
             {
               "url": "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/",
@@ -389,9 +389,9 @@
           ]
         }
       ],
-      "latency_ms": 2797,
+      "latency_ms": 1796,
       "verdict": "correct",
-      "reason": "The answer identifies the MIT License.",
+      "reason": "The system answer identifies the MIT License.",
       "rewritten_question": null
     },
     {
@@ -425,9 +425,9 @@
           ]
         }
       ],
-      "latency_ms": 3296,
+      "latency_ms": 2032,
       "verdict": "correct",
-      "reason": "The answer gives the same license as the expected answer.",
+      "reason": "The system answer gives the same license as the expected answer.",
       "rewritten_question": null
     },
     {
@@ -443,17 +443,16 @@
         "https://formulae.brew.sh/formula/addlicense",
         "https://crates.io/crates?page=1&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/dev.cremin.mergejo/",
-        "http://testserver:9000/",
-        "http://testserver:9000/items/2",
         "https://formulae.brew.sh/formula/",
         "https://f-droid.org/en/packages/dev.tn3w.shelf/",
-        "http://testserver:9000/flaky/2",
-        "http://testserver:9000/items/21"
+        "https://crates.io/crates?page=8&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/com.borodutch.meshplus/",
+        "https://formulae.brew.sh/formula/argc"
       ],
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2530,
+      "latency_ms": 2030,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -471,17 +470,15 @@
         "https://formulae.brew.sh/formula/",
         "https://crates.io/crates?page=6&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/dev.cremin.mergejo/",
-        "http://testserver:9000/",
-        "http://testserver:9000/items/1",
         "https://crates.io/crates?page=5&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/dev.tn3w.shelf/",
-        "http://testserver:9000/items?page=19",
-        "http://testserver:9000/items/21"
+        "https://crates.io/crates?page=8&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/montafra.beam/"
       ],
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2546,
+      "latency_ms": 1781,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -499,17 +496,17 @@
         "https://formulae.brew.sh/formula/addlicense",
         "https://crates.io/crates?page=1&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/dev.cremin.mergejo/",
-        "http://testserver:9000/",
-        "http://testserver:9000/items/2",
         "https://formulae.brew.sh/formula/",
         "https://f-droid.org/en/packages/com.olaf.rereminder/",
-        "http://testserver:9000/flaky/2",
-        "http://testserver:9000/items/21"
+        "https://formulae.brew.sh/formula/arkade",
+        "https://crates.io/crates?page=7&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/com.byarchitect.operator/",
+        "https://formulae.brew.sh/formula/apache-flink"
       ],
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2547,
+      "latency_ms": 1780,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -527,17 +524,16 @@
         "https://formulae.brew.sh/formula/act",
         "https://crates.io/crates?page=3&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/org.mlm.mages/",
-        "http://testserver:9000/items?page=19",
-        "http://testserver:9000/items/21",
         "https://formulae.brew.sh/formula/allureofthestars",
         "https://f-droid.org/en/packages/com.librecrate.app/",
-        "http://testserver:9000/items?page=23",
-        "http://testserver:9000/items/19"
+        "https://formulae.brew.sh/formula/aider",
+        "https://crates.io/crates?page=7&per_page=50&sort=downloads",
+        "https://formulae.brew.sh/formula/addlicense"
       ],
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2046,
+      "latency_ms": 1531,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -555,18 +551,19 @@
         "https://formulae.brew.sh/formula/a2ps",
         "https://crates.io/crates/ahash",
         "https://f-droid.org/en/packages/camp.werewolf.infraarcana/",
-        "http://testserver:9000/items/414",
-        "http://testserver:9000/items/2",
         "https://formulae.brew.sh/formula/acl",
         "https://crates.io/crates?page=8&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/sh.fhs.ksre/",
-        "http://testserver:9000/items/22"
+        "https://formulae.brew.sh/formula/addlicense",
+        "https://crates.io/crates?page=3&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/com.hermesagent.hermes_android/",
+        "https://formulae.brew.sh/formula/argon2"
       ],
       "answered": true,
-      "answer": "The Homebrew formula a2ps is licensed under GPL-3.0-or-later, while the ahash crate is licensed under MIT OR Apache-2.0.[1][2]",
+      "answer": "a2ps is licensed GPL-3.0-or-later, while ahash is licensed under MIT OR Apache-2.0.[1][2]",
       "claims": [
         {
-          "text": "The Homebrew formula a2ps is licensed under GPL-3.0-or-later, while the ahash crate is licensed under MIT OR Apache-2.0.",
+          "text": "a2ps is licensed GPL-3.0-or-later, while ahash is licensed under MIT OR Apache-2.0.",
           "citations": [
             {
               "url": "https://formulae.brew.sh/formula/a2ps",
@@ -610,7 +607,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 1780,
+      "latency_ms": 1530,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -631,7 +628,7 @@
         "https://formulae.brew.sh/formula/ant-contrib"
       ],
       "answered": true,
-      "answer": "Ant uses the Apache-2.0 license.[5]",
+      "answer": "Ant uses the Apache-2.0 license.[1][5]",
       "claims": [
         {
           "text": "Ant uses the Apache-2.0 license.",
@@ -641,11 +638,17 @@
               "number": 5,
               "snippet": "License: Apache-2.0",
               "chunk_id": 19537
+            },
+            {
+              "url": "https://formulae.brew.sh/formula/abcl",
+              "number": 1,
+              "snippet": "ant | 1.10.18 | Java build tool",
+              "chunk_id": 19176
             }
           ]
         }
       ],
-      "latency_ms": 1782,
+      "latency_ms": 4796,
       "verdict": "correct",
       "reason": "The answer identifies Ant's license as Apache-2.0.",
       "rewritten_question": null
@@ -682,7 +685,7 @@
           ]
         }
       ],
-      "latency_ms": 2530,
+      "latency_ms": 1781,
       "verdict": "correct",
       "reason": "The system answer gives the expected license, GPL-3.0-or-later.",
       "rewritten_question": null
@@ -723,7 +726,7 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 1547,
       "verdict": "correct",
       "reason": "The system answer gives the expected license, GPL-3.0-only.",
       "rewritten_question": null
@@ -758,9 +761,9 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 1781,
       "verdict": "correct",
-      "reason": "The system answer gives the expected LGPL-2.1-or-later license.",
+      "reason": "The system gives the expected LGPL-2.1-or-later license.",
       "rewritten_question": null
     },
     {
@@ -779,10 +782,10 @@
         "https://formulae.brew.sh/formula/"
       ],
       "answered": true,
-      "answer": "adns uses GPL-3.0-or-later AND LGPL-2.0-or-later.[5]",
+      "answer": "adns is licensed under GPL-3.0-or-later AND LGPL-2.0-or-later.[5]",
       "claims": [
         {
-          "text": "adns uses GPL-3.0-or-later AND LGPL-2.0-or-later.",
+          "text": "adns is licensed under GPL-3.0-or-later AND LGPL-2.0-or-later.",
           "citations": [
             {
               "url": "https://formulae.brew.sh/formula/adns",
@@ -793,9 +796,9 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 2046,
       "verdict": "correct",
-      "reason": "It gives both licenses specified in the expected answer.",
+      "reason": "It gives both licenses listed in the expected answer.",
       "rewritten_question": null
     },
     {
@@ -831,9 +834,9 @@
           ]
         }
       ],
-      "latency_ms": 2030,
+      "latency_ms": 1782,
       "verdict": "correct",
-      "reason": "The answer gives both licenses listed in the expected answer.",
+      "reason": "The system answer gives both licenses specified in the expected answer.",
       "rewritten_question": null
     },
     {
@@ -867,9 +870,9 @@
           ]
         }
       ],
-      "latency_ms": 1780,
+      "latency_ms": 1531,
       "verdict": "correct",
-      "reason": "The answer identifies arpack’s license as BSD-3-Clause.",
+      "reason": "The answer identifies arpack's license as BSD-3-Clause.",
       "rewritten_question": null
     },
     {
@@ -888,29 +891,23 @@
         "https://formulae.brew.sh/formula/ascii"
       ],
       "answered": true,
-      "answer": "Asciidoctor, which the ascii formula depends on, uses the MIT license.[1][9]",
+      "answer": "Asciidoctor uses the MIT license.[1]",
       "claims": [
         {
-          "text": "Asciidoctor, which the ascii formula depends on, uses the MIT license.",
+          "text": "Asciidoctor uses the MIT license.",
           "citations": [
             {
               "url": "https://formulae.brew.sh/formula/asciidoctor",
               "number": 1,
               "snippet": "License: MIT",
               "chunk_id": 19808
-            },
-            {
-              "url": "https://formulae.brew.sh/formula/ascii",
-              "number": 9,
-              "snippet": "Depends on: asciidoctor",
-              "chunk_id": 19798
             }
           ]
         }
       ],
-      "latency_ms": 2047,
+      "latency_ms": 1547,
       "verdict": "correct",
-      "reason": "The answer correctly identifies the MIT license.",
+      "reason": "The answer correctly identifies Asciidoctor's license as MIT.",
       "rewritten_question": null
     },
     {
@@ -925,19 +922,19 @@
       ],
       "retrieved_urls": [
         "https://formulae.brew.sh/formula/",
-        "http://testserver:9000/",
         "https://crates.io/crates?page=5&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/dev.vulcanlauncher/",
         "https://f-droid.org/en/packages/dev.cremin.mergejo/",
-        "https://crates.io/crates?page=9&per_page=50&sort=downloads",
         "https://f-droid.org/en/packages/webtor.app/",
+        "https://crates.io/crates?page=9&per_page=50&sort=downloads",
+        "https://f-droid.org/en/packages/org.hyperstarit.keepitapp/",
         "https://crates.io/crates?page=6&per_page=50&sort=downloads",
-        "https://f-droid.org/en/packages/org.hyperstarit.keepitapp/"
+        "https://crates.io/crates?page=1&per_page=50&sort=downloads"
       ],
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2031,
+      "latency_ms": 1781,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -962,7 +959,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 2031,
+      "latency_ms": 2045,
       "verdict": "wrong",
       "reason": "the system refused an answerable question",
       "rewritten_question": null
@@ -988,7 +985,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 1780,
+      "latency_ms": 1532,
       "verdict": null,
       "reason": "",
       "rewritten_question": null
@@ -1011,7 +1008,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 1781,
+      "latency_ms": 1530,
       "verdict": null,
       "reason": "",
       "rewritten_question": null
@@ -1032,7 +1029,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 1781,
+      "latency_ms": 3046,
       "verdict": null,
       "reason": "",
       "rewritten_question": null
@@ -1051,7 +1048,7 @@
       "answered": false,
       "answer": "The crawled pages do not contain enough information to answer this question.",
       "claims": [],
-      "latency_ms": 1781,
+      "latency_ms": 2047,
       "verdict": null,
       "reason": "",
       "rewritten_question": null
