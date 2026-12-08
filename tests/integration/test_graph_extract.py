@@ -12,6 +12,7 @@ from scraper.rag.models.base import Completion
 def no_broker(monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, 'rag_enabled', False)  # process_page must not queue indexing
+    monkeypatch.setattr(settings, 'graph_enabled', False)
     monkeypatch.setattr(
         settings, 'chat_provider', 'fake'
     )  # extract_version must not queue chunk jobs
