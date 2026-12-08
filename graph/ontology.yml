@@ -1,0 +1,40 @@
+# The fixed vocabulary of the knowledge graph. graph/ontology.md explains each entry; this file is
+# what the code reads. The model may use only these types: anything else is rejected.
+node_types:
+  Package:
+    properties: [version, description, homepage]
+    same_when: same registry and normalized name
+  License:
+    properties: []
+    same_when: same normalized license identifier (MIT License and MIT are one node)
+  Keyword:
+    properties: []
+    same_when: same normalized name
+  Category:
+    properties: []
+    same_when: same normalized name
+  Registry:
+    properties: []
+    same_when: same site key
+
+edge_types:
+  LICENSED_UNDER:
+    from: Package
+    to: License
+  DEPENDS_ON:
+    from: Package
+    to: Package
+    properties:
+      kind: [runtime, build, optional]
+  HAS_KEYWORD:
+    from: Package
+    to: Keyword
+  IN_CATEGORY:
+    from: Package
+    to: Category
+  AVAILABLE_ON:
+    from: Package
+    to: Registry
+  SAME_PROJECT_AS:
+    from: Package
+    to: Package
