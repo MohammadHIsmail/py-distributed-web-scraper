@@ -10,10 +10,9 @@ from scraper.rag.answer import answer_from_chunks
 from scraper.rag.models.factory import get_chat, get_embedder
 from scraper.rag.rerank import rerank
 from scraper.rag.retrieval import retrieve
-from scraper.rag.rewrite import rewrite
 from scraper.rag.retry import run_job
+from scraper.rag.rewrite import rewrite
 from scraper.rag.usage import record_usage
-
 
 
 # What the API and the UI see of a retrieved chunk. Numbers match the citation numbers in the answer.
@@ -52,7 +51,9 @@ def handle(request_id: str) -> None:
     question = req['question']
     embedder = get_embedder()
     chat = get_chat('answer')
-    search_question = question  # what retrieval and re-ranking see; the answer uses the user's own words
+    search_question = (
+        question  # what retrieval and re-ranking see; the answer uses the user's own words
+    )
     if use_rewrite:
         search_question, rin, rout = rewrite(question, chat)
         with pool().connection() as conn:
@@ -61,7 +62,14 @@ def handle(request_id: str) -> None:
     with pool().connection() as conn:
         record_usage(conn, 'embed_query', embedder.model, tokens, 0)
         chunks = retrieve(
-            conn, search_question, vectors[0], profile=profile, site=options.get('site'), k=max(k, 20) if use_rerank else k, rrf_k=s.rrf_k, names=use_names,
+            conn,
+            search_question,
+            vectors[0],
+            profile=profile,
+            site=options.get('site'),
+            k=max(k, 20) if use_rerank else k,
+            rrf_k=s.rrf_k,
+            names=use_names,
         )
     if use_rerank:
         chunks, tin, tout = rerank(search_question, chunks, chat, keep=k)
@@ -82,7 +90,9 @@ def handle(request_id: str) -> None:
                 out['cached_tokens'],
             )
         result = {
-            'mode': 'rag', 'question': question, 'answered': out['answered'],
+            'mode': 'rag',
+            'question': question,
+            'answered': out['answered'],
             'answer': out['answer'],
             'claims': out['claims'],
             'removed': out['removed'],

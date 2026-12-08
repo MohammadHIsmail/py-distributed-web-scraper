@@ -95,7 +95,9 @@ def hybrid(
     kw_rank = {str(r['id']): i for i, r in enumerate(keyword, 1)}
     vec_rank = {str(r['id']): i for i, r in enumerate(vector, 1)}
     name_rank = {}
-    if names and (candidates := name_words(question)):  # pages whose last URL part is a word of the question
+    if names and (
+        candidates := name_words(question)
+    ):  # pages whose last URL part is a word of the question
         found = conn.execute(NAME_SQL, (profile, site, site, candidates, NAME_LIMIT)).fetchall()
         name_rank = {str(r['id']): i for i, r in enumerate(found, 1)}
     lists = [list(kw_rank), list(vec_rank)] + ([list(name_rank)] if name_rank else [])
@@ -114,8 +116,11 @@ def hybrid(
     }
     return [
         {
-            **rows[int(i)], 'score': score, 'keyword_rank': kw_rank.get(i),
-            'vector_rank': vec_rank.get(i), 'name_rank': name_rank.get(i),
+            **rows[int(i)],
+            'score': score,
+            'keyword_rank': kw_rank.get(i),
+            'vector_rank': vec_rank.get(i),
+            'name_rank': name_rank.get(i),
         }
         for i, score in fused
     ]
@@ -126,7 +131,9 @@ def retrieve(
     conn, question: str, qvec: list[float], *, profile='A', site=None, k=10, rrf_k=60, names=False
 ) -> list[dict]:
     if site:
-        return hybrid(conn, question, qvec, profile=profile, site=site, k=k, rrf_k=rrf_k, names=names)
+        return hybrid(
+            conn, question, qvec, profile=profile, site=site, k=k, rrf_k=rrf_k, names=names
+        )
     sites = conn.execute(
         'SELECT s.key, s.name FROM sites s WHERE EXISTS (SELECT 1 FROM chunks c '
         'WHERE c.site_key = s.key AND c.profile = %s)',

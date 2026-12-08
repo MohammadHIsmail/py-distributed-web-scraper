@@ -26,5 +26,7 @@ def rerank(question: str, chunks: list[dict], chat, keep: int) -> tuple[list[dic
         ranking = parse_answer(done.text).get('ranking') or []
     except AnswerFormatError:
         ranking = []
-    ordered = [chunks[i] for i in reorder(ranking if isinstance(ranking, list) else [], len(chunks))]
+    ordered = [
+        chunks[i] for i in reorder(ranking if isinstance(ranking, list) else [], len(chunks))
+    ]
     return ordered[:keep], done.input_tokens, done.output_tokens

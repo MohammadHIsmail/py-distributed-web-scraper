@@ -17,12 +17,18 @@ def reply(question):
 
 
 def test_identifiers_are_the_words_with_a_digit_or_a_symbol():
-    assert identifiers('Is clap_derive 4.6 newer than openssl@3?') == {'clap_derive', '4.6', 'openssl@3'}
+    assert identifiers('Is clap_derive 4.6 newer than openssl@3?') == {
+        'clap_derive',
+        '4.6',
+        'openssl@3',
+    }
     assert identifiers('what is the license?') == set()
 
 
 def test_the_model_question_is_used_when_the_names_are_kept():
-    out, tin, tout = rewrite('a2ps license?', reply('What license does the Homebrew formula for a2ps use?'))
+    out, tin, tout = rewrite(
+        'a2ps license?', reply('What license does the Homebrew formula for a2ps use?')
+    )
     assert out == 'What license does the Homebrew formula for a2ps use?'
     assert tin > 0 and tout > 0
 
