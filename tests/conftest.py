@@ -1,6 +1,7 @@
 import os
 
 import pytest
+
 from scraper.common.config import get_settings
 
 # Values are set only when missing, so an environment variable can override them.
@@ -21,6 +22,7 @@ DEFAULTS = {
 }
 for key, value in DEFAULTS.items():
     os.environ.setdefault(key, value)
+
 
 @pytest.fixture(autouse=True)
 def graph_off_by_default(monkeypatch):
