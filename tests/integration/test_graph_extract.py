@@ -1,16 +1,20 @@
 import json
+
 import pytest
 
+from scraper.common.config import get_settings
 from scraper.common.db import pool
 from scraper.graph import extractor
 from scraper.rag.models.base import Completion
-from scraper.common.config import get_settings
+
 
 @pytest.fixture(autouse=True)
 def no_broker(monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, 'rag_enabled', False)     # process_page must not queue indexing
-    monkeypatch.setattr(settings, 'chat_provider', 'fake')  # extract_version must not queue chunk jobs
+    monkeypatch.setattr(settings, 'rag_enabled', False)  # process_page must not queue indexing
+    monkeypatch.setattr(
+        settings, 'chat_provider', 'fake'
+    )  # extract_version must not queue chunk jobs
 
 
 class StubChat:
@@ -47,9 +51,10 @@ def test_fields_pass_writes_graph_with_evidence_and_is_repeatable(indexed_versio
 def test_model_pass_keeps_valid_items_logs_the_rest_and_uses_the_cache(indexed_version):
     version_id = indexed_version({})
     with pool().connection() as conn:
-       chunk = conn.execute(
+        chunk = conn.execute(
             'SELECT id, text FROM chunks WHERE document_version_id = %s '
-            'ORDER BY length(text) DESC LIMIT 1', (version_id,)
+            'ORDER BY length(text) DESC LIMIT 1',
+            (version_id,),
         ).fetchone()
     quote = chunk['text'][:30].strip()  # a real quote from the chunk
     reply = {
