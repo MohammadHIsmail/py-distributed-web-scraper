@@ -12,9 +12,9 @@ def batches(items: list, size: int):
 
 
 # Indexes one document version. Returns what happened, for logs and tests.
-def index_version(version_id: int) -> dict:
+def index_version(version_id: int, profile: str | None = None) -> dict:
     s = get_settings()
-    profile = s.chunk_profile
+    profile = profile or s.chunk_profile
     embedder = get_embedder()
 
     with pool().connection() as conn:  # step 1: read only
