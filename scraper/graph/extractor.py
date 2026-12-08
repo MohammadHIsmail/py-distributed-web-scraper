@@ -6,7 +6,8 @@ from psycopg.types.json import Jsonb
 from scraper.common.config import get_settings
 from scraper.common.db import pool
 from scraper.graph import apply as graph_apply
-from scraper.graph.from_fields import facts_from_fields
+from scraper.graph.from_fields import facts_from_fields, package_name
+from scraper.graph.normalize import clean
 from scraper.graph.ontology import load
 from scraper.graph.reply import process_reply, render_ontology
 from scraper.rag import prompts
@@ -56,7 +57,11 @@ def extract_version(version_id: int) -> dict:
             'source_url': row['url'],
         }
         fields = row['fields'] or {}
-        facts = facts_from_fields(row['site_key'], fields, [dict(c) for c in chunks])
+        if not package_name(row['site_key'], fields, row['url']):
+            return {'status': 'skipped'}  # not a package page: nothing to extract
+        facts = facts_from_fields(
+            row['site_key'], fields, [dict(c) for c in chunks], url=row['url']
+        )
         ids = graph_apply.apply_extraction(conn, facts, ctx)
     queued = 0
     if s.chat_provider != 'fake':  # the fake model has no real facts to find
@@ -120,8 +125,13 @@ def extract_chunk(chunk_id: int, chat=None) -> dict:
             'document_version': row['document_version'],
             'source_url': row['url'],
         }
+        used = {clean(x).casefold() for e in out.edges for x in (e['src'], e['dst'])}
         facts = {
-            'nodes': [{**n, 'chunk_id': chunk_id} for n in out.nodes],
+            'nodes': [
+                {**n, 'chunk_id': chunk_id}
+                for n in out.nodes
+                if clean(n['name']).casefold() in used
+            ],
             'edges': [{**e, 'chunk_id': chunk_id} for e in out.edges],
         }
         graph_apply.apply_extraction(conn, facts, ctx)

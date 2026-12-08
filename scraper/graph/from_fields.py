@@ -10,11 +10,19 @@ def find_chunk_id(chunks: list[dict], needle: str) -> int | None:
     return chunks[0]['id'] if chunks else None
 
 
+# Homebrew's stored 'name' field is the same on every page, so its formula name comes from the URL.
+def package_name(site_key: str, fields: dict, url: str) -> str | None:
+    if site_key == 'homebrew':
+        slug = url.rstrip('/').rsplit('/', 1)[-1] if url else ''
+        return slug if slug and slug != 'formula' else None  # no formula name: the index page
+    return fields.get('name')
+
+
 # Builds nodes and edges from the clean fields of P2-1. No model is involved, so this part is exact and free.
 # Output items look like the validated model output, plus the id of the chunk that holds their evidence.
 # Only a page with a package name gets anything: listing pages produce no graph facts.
-def facts_from_fields(site_key: str, fields: dict, chunks: list[dict]) -> dict:
-    name = fields.get('name')
+def facts_from_fields(site_key: str, fields: dict, chunks: list[dict], url: str = '') -> dict:
+    name = package_name(site_key, fields, url)
     if not name:
         return {'nodes': [], 'edges': []}
     nodes: list[dict] = []
