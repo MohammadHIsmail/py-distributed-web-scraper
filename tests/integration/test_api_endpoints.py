@@ -63,6 +63,18 @@ def test_search_returns_highlighted_snippets_and_respects_the_site_filter(stored
     assert client.get('/search', params={'q': 'options', 'site': 'other'}).json() == []
 
 
+# The stored fields are searchable too: a license that is not in the page text (crates.io) still finds the
+# page, and the snippet shows it.
+def test_search_finds_a_license_that_only_the_stored_fields_hold(stored):
+    with pool().connection() as conn:
+        conn.execute(
+            'UPDATE document_versions SET fields = %s::jsonb WHERE id = (SELECT current_version_id FROM documents)',
+            ['{"license": "Unlicense OR MIT"}'],
+        )
+    hits = client.get('/search', params={'q': 'unlicense'}).json()
+    assert len(hits) == 1 and chr(0x27E6) + 'Unlicense' in hits[0]['snippet']
+
+
 # Removed documents leave the default list but stay available with status=removed.
 def test_removed_documents_are_listed_separately(stored):
     storage.mark_removed('t', URL)
