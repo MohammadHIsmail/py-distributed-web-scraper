@@ -10,6 +10,7 @@ from scraper.graph.from_fields import facts_from_fields, package_name
 from scraper.graph.normalize import clean
 from scraper.graph.ontology import load
 from scraper.graph.reply import process_reply, render_ontology
+from scraper.graph.resolve import link_same_project
 from scraper.rag import prompts
 from scraper.rag.citations import AnswerFormatError
 from scraper.rag.models.base import InvalidResponse
@@ -38,6 +39,7 @@ def ontology():
 # one job per chunk. The graph is written in one transaction; the jobs are queued after it commits.
 def extract_version(version_id: int) -> dict:
     s = get_settings()
+    linked = 0
     with pool().connection() as conn, conn.transaction():
         row = conn.execute(VERSION_SQL, (version_id,)).fetchone()
         if row is None:
@@ -63,6 +65,10 @@ def extract_version(version_id: int) -> dict:
             row['site_key'], fields, [dict(c) for c in chunks], url=row['url']
         )
         ids = graph_apply.apply_extraction(conn, facts, ctx)
+        name = package_name(row['site_key'], fields, row['url'])
+        main = ids.get(('Package', clean(name)))
+        if main:
+            linked = link_same_project(conn, main, name, ctx, chunks[0]['id'])
     queued = 0
     if s.chat_provider != 'fake':  # the fake model has no real facts to find
         from scraper.crawler.celery_app import app
@@ -70,7 +76,7 @@ def extract_version(version_id: int) -> dict:
         for chunk in chunks:
             app.send_task('graph.extract_chunk', args=[chunk['id']], queue='extract')
             queued += 1
-    return {'status': 'extracted', 'nodes': len(ids), 'chunk_jobs': queued}
+    return {'status': 'extracted', 'nodes': len(ids), 'chunk_jobs': queued, 'links': linked}
 
 
 # Pass 2 for one chunk: ask the model, validate, write. `chat` can be passed in by tests.
