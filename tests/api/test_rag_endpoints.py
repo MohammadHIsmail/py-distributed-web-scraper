@@ -28,6 +28,7 @@ def client(monkeypatch):
         'role': 'viewer',
     }
     monkeypatch.setattr(get_settings(), 'rag_enabled', True)
+    monkeypatch.setattr(get_settings(), 'graph_enabled', False)
     monkeypatch.setattr(qa, 'create', lambda *a, **k: 'r1')
     yield TestClient(app)
     app.dependency_overrides.clear()

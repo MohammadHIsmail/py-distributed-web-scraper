@@ -1,5 +1,6 @@
 from scraper.common.db import pool
 from scraper.graph.apply import apply_extraction
+from scraper.graph.resolve import link_same_project
 
 DOC = '00000000-0000-0000-0000-000000000001'
 
@@ -83,3 +84,27 @@ def test_a_package_that_depends_on_itself_gets_no_edge():
     }
     run('crates', 'https://b.test/x', [node('Package', 'x')], [edge])
     assert count('SELECT count(*) AS n FROM kg_edge') == 0
+
+
+def test_same_project_link_exists_once_and_only_across_registries():
+    a = run('homebrew', 'https://a.test/ripgrep', [node('Package', 'ripgrep')])[
+        ('Package', 'ripgrep')
+    ]
+    b = run('crates', 'https://b.test/ripgrep', [node('Package', 'RipGrep')])[
+        ('Package', 'RipGrep')
+    ]
+    ctx = {
+        'site_key': 'crates',
+        'document_id': DOC,
+        'document_version': 1,
+        'source_url': 'https://b.test/ripgrep',
+    }
+    with pool().connection() as conn:
+        assert link_same_project(conn, b, 'RipGrep', ctx) == 1
+        assert (
+            link_same_project(conn, a, 'ripgrep', ctx) == 1
+        )  # from the other side: still one edge
+    assert count("SELECT count(*) AS n FROM kg_edge WHERE type = 'SAME_PROJECT_AS'") == 1
+    assert (
+        count('SELECT count(*) AS n FROM kg_evidence WHERE edge_id IS NOT NULL') == 2
+    )  # one quote per side
