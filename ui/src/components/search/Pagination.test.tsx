@@ -13,7 +13,7 @@ describe('Pagination', () => {
     const onPage = vi.fn()
     render(<Pagination page={0} hasNext onPage={onPage} />)
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByText('Page 1')).toHaveAttribute('aria-current', 'page')
     await userEvent.setup().click(screen.getByRole('button', { name: 'Next' }))
     expect(onPage).toHaveBeenCalledWith(1)
   })
@@ -35,8 +35,9 @@ describe('Pagination', () => {
     expect(onPage).toHaveBeenCalledWith(3)
   })
 
-  it('lists the pages already visited when the total is unknown', () => {
+  it('says which page this is, without numbers, when the total is unknown', () => {
     render(<Pagination page={2} hasNext onPage={vi.fn()} />)
-    expect(screen.getAllByRole('button', { name: /^[0-9]+$/ })).toHaveLength(3)
+    expect(screen.getByText('Page 3')).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /^[0-9]+$/ })).toHaveLength(0)
   })
 })
