@@ -2,6 +2,8 @@ import os
 
 import pytest
 
+from scraper.common.config import get_settings
+
 # Values are set only when missing, so an environment variable can override them.
 TEST_DATABASE = os.environ.get(
     'TEST_DATABASE_URL', 'postgresql://scraper:change-me@localhost:5432/scraper_test'
@@ -20,6 +22,12 @@ DEFAULTS = {
 }
 for key, value in DEFAULTS.items():
     os.environ.setdefault(key, value)
+
+
+@pytest.fixture(autouse=True)
+def graph_off_by_default(monkeypatch):
+    # .env may have GRAPH_ENABLED=true; tests must not queue jobs unless they ask to
+    monkeypatch.setattr(get_settings(), 'graph_enabled', False)
 
 
 def pytest_collection_modifyitems(items):

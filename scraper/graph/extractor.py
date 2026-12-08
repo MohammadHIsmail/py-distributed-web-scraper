@@ -9,6 +9,7 @@ from scraper.graph import apply as graph_apply
 from scraper.graph.from_fields import facts_from_fields, package_name
 from scraper.graph.normalize import clean
 from scraper.graph.ontology import load
+from scraper.graph.prune import prune_document
 from scraper.graph.reply import process_reply, render_ontology
 from scraper.graph.resolve import link_same_project
 from scraper.rag import prompts
@@ -69,6 +70,7 @@ def extract_version(version_id: int) -> dict:
         main = ids.get(('Package', clean(name)))
         if main:
             linked = link_same_project(conn, main, name, ctx, chunks[0]['id'])
+        pruned = prune_document(conn, row['document_id'], row['version_number'])
     queued = 0
     if s.chat_provider != 'fake':  # the fake model has no real facts to find
         from scraper.crawler.celery_app import app
@@ -76,7 +78,13 @@ def extract_version(version_id: int) -> dict:
         for chunk in chunks:
             app.send_task('graph.extract_chunk', args=[chunk['id']], queue='extract')
             queued += 1
-    return {'status': 'extracted', 'nodes': len(ids), 'chunk_jobs': queued, 'links': linked}
+    return {
+        'status': 'extracted',
+        'nodes': len(ids),
+        'chunk_jobs': queued,
+        'links': linked,
+        'pruned': pruned,
+    }
 
 
 # Pass 2 for one chunk: ask the model, validate, write. `chat` can be passed in by tests.
