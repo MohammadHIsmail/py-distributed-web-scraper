@@ -21,6 +21,13 @@ EXPECTED = {
     'model_dead_letters',
     'chunks',
     'qa_requests',
+    'kg_node',
+    'kg_alias',
+    'kg_edge',
+    'kg_evidence',
+    'kg_merge_log',
+    'kg_rejected',
+    'extraction_cache',
 }
 
 
