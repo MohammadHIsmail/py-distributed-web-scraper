@@ -8,7 +8,12 @@ settings = get_settings()
 app = Celery(
     'scraper',
     broker=settings.amqp_url,
-    include=['scraper.crawler.tasks', 'scraper.rag.tasks', 'scraper.rag.qa_task'],
+    include=[
+        'scraper.crawler.tasks',
+        'scraper.rag.tasks',
+        'scraper.rag.qa_task',
+        'scraper.graph.tasks',
+    ],
 )
 app.conf.update(
     task_default_queue='crawl',

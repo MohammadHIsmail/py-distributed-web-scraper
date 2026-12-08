@@ -8,6 +8,10 @@ from scraper.common.config import get_settings
 from scraper.common.db import pool
 from scraper.common.migrate import run_migrations
 from scraper.common.redis_client import redis_client
+from scraper.crawler import process
+from scraper.rag import indexer
+
+from .helpers import fetched, page_html
 
 # Every table the tests write to; TRUNCATE ... CASCADE empties them together.
 TABLES = (
@@ -87,3 +91,24 @@ def published(monkeypatch):
 
     monkeypatch.setattr('scraper.crawler.publisher.publish_url', record)
     return calls
+
+
+@pytest.fixture
+def indexed_version(crawl, site):
+    # Returns a function: indexed_version({'name': 'wget'}) crawls the test page, stores those fields
+    # on its version, indexes it with the fake embedder, and returns the version id.
+    def make(fields: dict) -> int:
+        url = 'http://t.test/docs/index.html'
+        process.process_page(crawl, site, url, fetched(page_html('static_page.html'), url))
+        with pool().connection() as conn:
+            version_id = conn.execute(
+                'SELECT id FROM document_versions ORDER BY id DESC LIMIT 1'
+            ).fetchone()['id']
+            conn.execute(
+                'UPDATE document_versions SET fields = %s WHERE id = %s',
+                (Jsonb(fields), version_id),
+            )
+        indexer.index_version(version_id)
+        return version_id
+
+    return make

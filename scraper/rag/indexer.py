@@ -48,6 +48,12 @@ def index_version(version_id: int, profile: str | None = None) -> dict:
             return {'status': 'stale'}  # changed while we were waiting for the model
         store.save_chunks(conn, version, profile, chunks, [every[k] for k in keys])
         dropped = store.drop_other_versions(conn, version['document_id'], version_id, profile)
+
+    if s.graph_enabled and profile == s.chunk_profile:  # profile B exists only for the comparison
+        from scraper.crawler.celery_app import app
+
+        app.send_task('graph.extract_version', args=[version_id], queue='extract')
+
     return {
         'status': 'indexed',
         'chunks': len(chunks),
