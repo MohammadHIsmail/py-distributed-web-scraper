@@ -2,6 +2,8 @@ import hashlib
 import re
 from dataclasses import dataclass
 
+from scraper.rag.card import card
+
 
 # A chunking setting. target is the approximate size of a chunk in tokens; overlap is how many
 # units (sentences, list items, table rows) from the end of one chunk are repeated at the start of the next.
@@ -102,6 +104,13 @@ def chunk_version(version: dict, profile: str = 'A') -> list[Chunk]:
     stack: list[tuple[int, str]] = [(0, version['title'])]  # level 0 is the page title
     path = build_path(stack)
     chunks: list[Chunk] = []
+    header = card(version)
+    if header:  # the page's own facts first, as one small chunk that both searches can find
+        name, lines = header
+        text = name + '\n' + '\n'.join(lines)
+        seed = '|'.join([str(version['version_id']), profile, '0'])
+        key = hashlib.sha256(seed.encode()).hexdigest()[:32]
+        chunks.append(Chunk(0, (name,), text, approx_tokens(text), key))
     units: list[str] = []
     used = 0
     fresh = 0  # units added since the last chunk was cut, so overlap alone never makes a chunk

@@ -4,7 +4,7 @@ from scraper.rag.cache import to_literal
 # One document version with its blocks, as chunk_version() expects. None if the version does not exist.
 def load_version(conn, version_id: int) -> dict | None:
     row = conn.execute(
-        'SELECT v.id AS version_id, v.version_number, v.title, v.document_id, d.site_key, d.url, '
+        'SELECT v.id AS version_id, v.version_number, v.title, v.fields, v.document_id, d.site_key, d.url, '
         'd.current_version_id FROM document_versions v JOIN documents d ON d.id = v.document_id '
         'WHERE v.id = %s',
         (version_id,),
