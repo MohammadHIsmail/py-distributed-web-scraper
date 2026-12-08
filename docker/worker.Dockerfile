@@ -8,3 +8,4 @@ RUN pip install --no-cache-dir '.[worker]'
 COPY migrations ./migrations
 COPY config ./config
 COPY prompts ./prompts
+COPY graph ./graph
