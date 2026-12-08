@@ -1,0 +1,97 @@
+from scraper.common.db import pool
+from scraper.graph import store, traverse
+from scraper.graph.retrieval import phrases, subgraph_for
+
+DOC = '00000000-0000-0000-0000-000000000001'
+
+
+def build(*triples):
+    ids: dict[str, int] = {}
+    with pool().connection() as conn:
+
+        def nid(name):
+            if name not in ids:
+                ids[name] = store.insert_node(conn, 'Package', f'crates:{name}', name, name, {})
+            return ids[name]
+
+        for kind, a, b in triples:
+            eid = store.upsert_edge(conn, kind, nid(a), nid(b), {})
+            store.add_evidence(
+                conn,
+                edge_id=eid,
+                document_id=DOC,
+                document_version=1,
+                chunk_id=None,
+                source_url=f'https://x.test/{a}',
+                span=f'{a} {b}',
+            )
+    return ids
+
+
+def walk(ids, start, **kwargs):
+    with pool().connection() as conn:
+        return traverse.neighbors(conn, ids[start], **kwargs)
+
+
+def depths(sub):
+    return {n['name']: n['depth'] for n in sub['nodes']}
+
+
+CHAIN = [
+    ('DEPENDS_ON', 'a', 'b'),
+    ('DEPENDS_ON', 'b', 'c'),
+    ('DEPENDS_ON', 'c', 'd'),
+    ('DEPENDS_ON', 'd', 'e'),
+]
+
+
+def test_two_hops_reach_two_steps_in_both_directions_and_no_further():
+    ids = build(*CHAIN)
+    assert depths(walk(ids, 'a', depth=2)) == {'a': 0, 'b': 1, 'c': 2}
+    assert depths(walk(ids, 'c', depth=1)) == {
+        'c': 0,
+        'b': 1,
+        'd': 1,
+    }  # edges are followed both ways
+    assert set(depths(walk(ids, 'a', depth=99))) == {'a', 'b', 'c', 'd'}  # depth is capped at 3
+
+
+def test_edges_come_with_evidence_and_only_between_the_nodes_found():
+    ids = build(*CHAIN)
+    sub = walk(ids, 'a', depth=1)
+    assert len(sub['edges']) == 1
+    assert sub['edges'][0]['evidence'][0] == {
+        'url': 'https://x.test/a',
+        'span': 'a b',
+        'chunk_id': None,
+    }
+
+
+def test_a_cycle_ends():
+    ids = build(('DEPENDS_ON', 'a', 'b'), ('DEPENDS_ON', 'b', 'c'), ('DEPENDS_ON', 'c', 'a'))
+    assert depths(walk(ids, 'a', depth=3)) == {'a': 0, 'b': 1, 'c': 1}
+
+
+def test_hubs_are_shown_but_not_walked_through_and_the_node_cap_is_reported():
+    ids = build(('DEPENDS_ON', 'a', 'h'), *[('DEPENDS_ON', 'h', f'l{i}') for i in range(60)])
+    assert set(depths(walk(ids, 'a', depth=2, hub_degree=50))) == {'a', 'h'}
+    assert len(walk(ids, 'h', depth=1)['nodes']) == 62  # the start node is always walked
+    capped = walk(ids, 'h', depth=1, limit=10)
+    assert len(capped['nodes']) == 10 and capped['truncated'] is True
+
+
+def test_edge_type_filter():
+    ids = build(('DEPENDS_ON', 'a', 'b'), ('HAS_KEYWORD', 'a', 'k'))
+    assert set(depths(walk(ids, 'a', edge_types=['HAS_KEYWORD']))) == {'a', 'k'}
+
+
+def test_subgraph_for_starts_from_names_in_the_question():
+    build(('DEPENDS_ON', 'serde', 'itoa'), ('DEPENDS_ON', 'itoa', 'ryu'))
+    with pool().connection() as conn:
+        sub = subgraph_for(conn, 'what does serde depend on, and what does that need?', [])
+    assert {'serde', 'itoa', 'ryu'} <= {n['name'] for n in sub['nodes']}
+
+
+def test_one_and_two_letter_words_are_never_looked_up_as_names():
+    assert 'a' not in phrases('what does a depend on')
+    assert 'serde' in phrases('what does serde need')

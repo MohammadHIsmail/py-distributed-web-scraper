@@ -5,6 +5,8 @@ from psycopg.types.json import Jsonb
 from scraper.common.config import get_settings
 from scraper.common.db import pool
 from scraper.crawler.celery_app import app
+from scraper.graph.facts import fact_sources, fact_view, slim, source_urls
+from scraper.graph.retrieval import GRAPH_DEPTH, subgraph_for
 from scraper.rag import requests as qa
 from scraper.rag.answer import answer_from_chunks
 from scraper.rag.models.factory import get_chat, get_embedder
@@ -75,11 +77,25 @@ def handle(request_id: str) -> None:
         chunks, tin, tout = rerank(search_question, chunks, chat, keep=k)
         with pool().connection() as conn:
             record_usage(conn, 'rerank', chat.model, tin, tout)
-    sources = [source_view(i, c) for i, c in enumerate(chunks, 1)]
+    material: list[dict] = list(chunks)
+    subgraph = None
+    if options.get('mode') == 'graph' and s.graph_enabled and req['kind'] != 'search':
+        with pool().connection() as conn:
+            subgraph = subgraph_for(
+                conn, req['question'], chunks, depth=options.get('depth') or GRAPH_DEPTH
+            )
+        material = [
+            *fact_sources(subgraph),
+            *chunks,
+        ]  # facts first: they are the shortest path to the answer
+    sources = [
+        fact_view(i, m) if m.get('kind') == 'fact' else source_view(i, m)
+        for i, m in enumerate(material, 1)
+    ]
     if req['kind'] == 'search':
         result = {'results': sources}
     else:
-        out = answer_from_chunks(question, chunks, chat)
+        out = answer_from_chunks(req['question'], material, chat)
         with pool().connection() as conn:
             record_usage(
                 conn,
@@ -90,8 +106,8 @@ def handle(request_id: str) -> None:
                 out['cached_tokens'],
             )
         result = {
-            'mode': 'rag',
-            'question': question,
+            'mode': 'graph' if subgraph is not None else 'rag',
+            'question': req['question'],
             'answered': out['answered'],
             'answer': out['answer'],
             'claims': out['claims'],
@@ -99,6 +115,9 @@ def handle(request_id: str) -> None:
             'sources': sources,
             'model': chat.model,
         }
+        if subgraph is not None:
+            result['subgraph'] = slim(subgraph)
+            result['retrieved_urls'] = source_urls(material)
     if search_question != question:
         result['rewritten_question'] = search_question
     result['latency_ms'] = int((time.monotonic() - started) * 1000)

@@ -1,0 +1,66 @@
+from scraper.graph.facts import fact_sources, fact_view, merge_subgraphs, slim, source_urls
+
+
+def node(i, kind, name, depth, key=None):
+    return {'id': i, 'type': kind, 'name': name, 'key': key or name, 'depth': depth, 'props': {}}
+
+
+def edge(i, kind, src, dst, url, span, props=None):
+    ev = [{'url': url, 'span': span, 'chunk_id': 1}] if url else []
+    return {'id': i, 'type': kind, 'src': src, 'dst': dst, 'props': props or {}, 'evidence': ev}
+
+
+SUB = {
+    'nodes': [
+        node(1, 'Package', 'wget', 0, 'homebrew:wget'),
+        node(2, 'Package', 'openssl', 1, 'homebrew:openssl'),
+        node(3, 'License', 'Apache-2.0', 2),
+    ],
+    'edges': [
+        edge(11, 'LICENSED_UNDER', 2, 3, 'https://b.test/openssl', 'Apache-2.0'),
+        edge(
+            10, 'DEPENDS_ON', 1, 2, 'https://b.test/wget', 'requires openssl', {'kind': 'runtime'}
+        ),
+        edge(12, 'HAS_KEYWORD', 1, 3, None, 'x'),
+    ],
+    'truncated': False,
+}
+
+
+def test_facts_are_sentences_with_evidence_nearest_first_and_only_with_evidence():
+    facts = fact_sources(SUB)
+    assert [f['id'] for f in facts] == [
+        'edge:10',
+        'edge:11',
+    ]  # depth 0 before depth 1; edge 12 has no evidence
+    assert facts[0]['text'] == (
+        'wget (homebrew) depends on openssl (homebrew) (runtime dependency). '
+        'Evidence on the page: "requires openssl"'
+    )
+    assert facts[1]['text'].startswith('openssl (homebrew) is licensed under Apache-2.0.')
+
+
+def test_limit_and_view_and_urls():
+    assert len(fact_sources(SUB, limit=1)) == 1
+    facts = fact_sources(SUB)
+    assert fact_view(3, facts[0])['number'] == 3
+    chunk = {'id': 5, 'url': 'https://c.test/x', 'text': 't'}
+    assert source_urls([*facts, chunk]) == [
+        'https://b.test/wget',
+        'https://b.test/openssl',
+        'https://c.test/x',
+    ]
+
+
+def test_merge_keeps_smallest_depth_and_slim_drops_evidence():
+    other = {
+        'nodes': [node(2, 'Package', 'openssl', 0, 'homebrew:openssl')],
+        'edges': [],
+        'truncated': True,
+    }
+    merged = merge_subgraphs([SUB, other])
+    assert (
+        next(n for n in merged['nodes'] if n['id'] == 2)['depth'] == 0
+        and merged['truncated'] is True
+    )
+    assert 'evidence' not in slim(merged)['edges'][0] and 'key' not in slim(merged)['nodes'][0]
