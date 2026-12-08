@@ -8,8 +8,10 @@ from scraper.crawler.celery_app import app
 from scraper.rag import requests as qa
 from scraper.rag.answer import answer_from_chunks
 from scraper.rag.models.factory import get_chat, get_embedder
+from scraper.rag.rerank import rerank
 from scraper.rag.retrieval import retrieve
 from scraper.rag.retry import run_job
+from scraper.rag.rewrite import rewrite
 from scraper.rag.usage import record_usage
 
 
@@ -41,25 +43,43 @@ def handle(request_id: str) -> None:
         return  # a duplicate delivery: the work was already done
     started = time.monotonic()
     options = req['options']
+    profile = options.get('profile') or s.chunk_profile
+    k = options.get('k') or s.retrieve_k
+    use_rewrite = bool(options.get('rewrite')) or s.rewrite_enabled
+    use_rerank = bool(options.get('rerank')) or s.rerank_enabled
+    use_names = bool(options.get('names')) or s.names_enabled
+    question = req['question']
     embedder = get_embedder()
-    vectors, tokens = embedder.embed([req['question']])  # no database connection is held meanwhile
+    chat = get_chat('answer')
+    search_question = (
+        question  # what retrieval and re-ranking see; the answer uses the user's own words
+    )
+    if use_rewrite:
+        search_question, rin, rout = rewrite(question, chat)
+        with pool().connection() as conn:
+            record_usage(conn, 'rewrite', chat.model, rin, rout)
+    vectors, tokens = embedder.embed([search_question])  # no database connection is held meanwhile
     with pool().connection() as conn:
         record_usage(conn, 'embed_query', embedder.model, tokens, 0)
         chunks = retrieve(
             conn,
-            req['question'],
+            search_question,
             vectors[0],
-            profile=options.get('profile') or s.chunk_profile,
+            profile=profile,
             site=options.get('site'),
-            k=options.get('k') or s.retrieve_k,
+            k=max(k, 20) if use_rerank else k,
             rrf_k=s.rrf_k,
+            names=use_names,
         )
+    if use_rerank:
+        chunks, tin, tout = rerank(search_question, chunks, chat, keep=k)
+        with pool().connection() as conn:
+            record_usage(conn, 'rerank', chat.model, tin, tout)
     sources = [source_view(i, c) for i, c in enumerate(chunks, 1)]
     if req['kind'] == 'search':
         result = {'results': sources}
     else:
-        chat = get_chat('answer')
-        out = answer_from_chunks(req['question'], chunks, chat)
+        out = answer_from_chunks(question, chunks, chat)
         with pool().connection() as conn:
             record_usage(
                 conn,
@@ -71,7 +91,7 @@ def handle(request_id: str) -> None:
             )
         result = {
             'mode': 'rag',
-            'question': req['question'],
+            'question': question,
             'answered': out['answered'],
             'answer': out['answer'],
             'claims': out['claims'],
@@ -79,6 +99,8 @@ def handle(request_id: str) -> None:
             'sources': sources,
             'model': chat.model,
         }
+    if search_question != question:
+        result['rewritten_question'] = search_question
     result['latency_ms'] = int((time.monotonic() - started) * 1000)
     with pool().connection() as conn:
         conn.execute(

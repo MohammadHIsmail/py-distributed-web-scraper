@@ -1,0 +1,400 @@
+[
+  {
+    "id": "sf-01",
+    "category": "single_fact",
+    "question": "a2ps license?",
+    "expected_answer": "GPL-3.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/a2ps"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-02",
+    "category": "single_fact",
+    "question": "acl2 licence",
+    "expected_answer": "BSD-3-Clause",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/acl2"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-03",
+    "category": "single_fact",
+    "question": "abcl current version",
+    "expected_answer": "1.9.2",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abcl"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-04",
+    "category": "single_fact",
+    "question": "foldhash crate license",
+    "expected_answer": "Zlib",
+    "source_urls": [
+      "https://crates.io/crates/foldhash"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-05",
+    "category": "single_fact",
+    "question": "bytes crate terms",
+    "expected_answer": "MIT",
+    "source_urls": [
+      "https://crates.io/crates/bytes"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-06",
+    "category": "single_fact",
+    "question": "latest clap_derive version",
+    "expected_answer": "4.6.9",
+    "source_urls": [
+      "https://crates.io/crates/clap_derive"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-07",
+    "category": "single_fact",
+    "question": "clap_derive categories",
+    "expected_answer": "Command-line interface and Procedural macro helpers",
+    "source_urls": [
+      "https://crates.io/crates/clap_derive"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-08",
+    "category": "single_fact",
+    "question": "barilyuk.batterytemperature license",
+    "expected_answer": "GNU General Public License v3.0 only",
+    "source_urls": [
+      "https://f-droid.org/en/packages/barilyuk.batterytemperature/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-09",
+    "category": "single_fact",
+    "question": "biz.binarysolutions.healthybatterycharging license",
+    "expected_answer": "MIT License",
+    "source_urls": [
+      "https://f-droid.org/en/packages/biz.binarysolutions.healthybatterycharging/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "sf-10",
+    "category": "single_fact",
+    "question": "bim.app license",
+    "expected_answer": "GNU Affero General Public License v3.0 only",
+    "source_urls": [
+      "https://f-droid.org/en/packages/bim.app/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-01",
+    "category": "multi_source",
+    "question": "formula and crate both MIT OR Apache-2.0, one of each",
+    "expected_answer": "Any valid pair, for example the Homebrew formula adrs and the crate ahash (both MIT OR Apache-2.0).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/adrs",
+      "https://crates.io/crates/ahash"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-02",
+    "category": "multi_source",
+    "question": "formula and crate both plain MIT, one of each",
+    "expected_answer": "Any valid pair, for example the Homebrew formula acronym and the crate bytes (both MIT).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/acronym",
+      "https://crates.io/crates/bytes"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-03",
+    "category": "multi_source",
+    "question": "formula and crate both Apache-2.0 OR MIT, in that order, one of each",
+    "expected_answer": "Any valid pair, for example the Homebrew formula ada-url and the crate fastrand (both Apache-2.0 OR MIT).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/ada-url",
+      "https://crates.io/crates/fastrand"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-04",
+    "category": "multi_source",
+    "question": "act and darling same license?",
+    "expected_answer": "Yes. Both are MIT.",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/act",
+      "https://crates.io/crates/darling"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-05",
+    "category": "multi_source",
+    "question": "a2ps vs ahash license difference",
+    "expected_answer": "a2ps uses GPL-3.0-or-later; ahash uses MIT OR Apache-2.0.",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/a2ps",
+      "https://crates.io/crates/ahash"
+    ],
+    "sites": [
+      "homebrew",
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ms-06",
+    "category": "multi_source",
+    "question": "abseil and app.knotwork.android same license?",
+    "expected_answer": "Yes. Both are Apache 2.0 (Homebrew writes Apache-2.0, F-Droid writes Apache License 2.0).",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abseil",
+      "https://f-droid.org/en/packages/app.knotwork.android/"
+    ],
+    "sites": [
+      "homebrew",
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-01",
+    "category": "multi_hop",
+    "question": "ant license (abcl build dep)",
+    "expected_answer": "Apache-2.0",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abcl",
+      "https://formulae.brew.sh/formula/ant"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-02",
+    "category": "multi_hop",
+    "question": "aarch64-elf-binutils license (aarch64-elf-gcc dep)",
+    "expected_answer": "GPL-3.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/aarch64-elf-gcc",
+      "https://formulae.brew.sh/formula/aarch64-elf-binutils"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-03",
+    "category": "multi_hop",
+    "question": "any2fasta license (abricate dep)",
+    "expected_answer": "GPL-3.0-only",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/abricate",
+      "https://formulae.brew.sh/formula/any2fasta"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-04",
+    "category": "multi_hop",
+    "question": "adplug license (adplay dep)",
+    "expected_answer": "LGPL-2.1-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/adplay",
+      "https://formulae.brew.sh/formula/adplug"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-05",
+    "category": "multi_hop",
+    "question": "adns license (apachetop dep)",
+    "expected_answer": "GPL-3.0-or-later AND LGPL-2.0-or-later",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/apachetop",
+      "https://formulae.brew.sh/formula/adns"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-06",
+    "category": "multi_hop",
+    "question": "adwaita-icon-theme license (aravis dep)",
+    "expected_answer": "LGPL-3.0-or-later OR CC-BY-SA-3.0",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/aravis",
+      "https://formulae.brew.sh/formula/adwaita-icon-theme"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-07",
+    "category": "multi_hop",
+    "question": "arpack license (armadillo dep)",
+    "expected_answer": "BSD-3-Clause",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/armadillo",
+      "https://formulae.brew.sh/formula/arpack"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "mh-08",
+    "category": "multi_hop",
+    "question": "asciidoctor license (ascii dep)",
+    "expected_answer": "MIT",
+    "source_urls": [
+      "https://formulae.brew.sh/formula/ascii",
+      "https://formulae.brew.sh/formula/asciidoctor"
+    ],
+    "sites": [
+      "homebrew"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ls-01",
+    "category": "listing",
+    "question": "crates Unlicense OR MIT list",
+    "expected_answer": "aho-corasick, byteorder and memchr.",
+    "source_urls": [
+      "https://crates.io/crates/aho-corasick",
+      "https://crates.io/crates/byteorder",
+      "https://crates.io/crates/memchr"
+    ],
+    "sites": [
+      "crates"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "ls-02",
+    "category": "listing",
+    "question": "F-Droid apps Mozilla Public License 2.0 list",
+    "expected_answer": "com.unciv.app, com.bringyour.network and sh.fhs.ksre.",
+    "source_urls": [
+      "https://f-droid.org/en/packages/com.unciv.app/",
+      "https://f-droid.org/en/packages/com.bringyour.network/",
+      "https://f-droid.org/en/packages/sh.fhs.ksre/"
+    ],
+    "sites": [
+      "fdroid"
+    ],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-01",
+    "category": "unanswerable",
+    "question": "abcl installs last 7 days",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-02",
+    "category": "unanswerable",
+    "question": "F-Droid app most GitHub stars",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-03",
+    "category": "unanswerable",
+    "question": "clap_derive maintainer phone",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  },
+  {
+    "id": "un-04",
+    "category": "unanswerable",
+    "question": "biz.binarysolutions.healthybatterycharging average rating",
+    "expected_answer": "Not available: the crawled pages do not say.",
+    "source_urls": [],
+    "sites": [],
+    "checked_on": "2026-12-07"
+  }
+]

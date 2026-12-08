@@ -116,6 +116,9 @@ def main() -> None:
     parser.add_argument(
         '--rewrite', action='store_true', help='rewrite the question first (Part B bonus)'
     )
+    parser.add_argument(
+        '--names', action='store_true', help='also search by page name (Part B bonus)'
+    )
     parser.add_argument('--questions', default='eval/questions.json')
     parser.add_argument('--out', default='eval/results')
     args = parser.parse_args()
@@ -133,6 +136,8 @@ def main() -> None:
         body_extra['rerank'] = True
     if args.rewrite:
         body_extra['rewrite'] = True
+    if args.names:
+        body_extra['names'] = True
     chat = get_chat('judge')
     rows, spent = evaluate(items, client, chat, body_extra)
     summary = summarize(rows, K)
@@ -142,6 +147,7 @@ def main() -> None:
         'profile': args.profile,
         'rerank': args.rerank,
         'rewrite': args.rewrite,
+        'names': args.names,
         'questions_fingerprint': fingerprint(items),
         'run_at': datetime.now(UTC).isoformat(timespec='seconds'),
         'answer_model': get_settings().chat_model,

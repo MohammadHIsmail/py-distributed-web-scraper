@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     retrieve_k: int = 10
     rrf_k: int = 60
     rerank_enabled: bool = False
+    rewrite_enabled: bool = False
+    names_enabled: bool = False
     qa_wait_s: float = 20.0  # /ask waits this long before answering 202 + polling
 
     # ---- Phase 2: graph ----
