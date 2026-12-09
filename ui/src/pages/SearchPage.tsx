@@ -43,24 +43,36 @@ export default function SearchPage() {
       {searching && results.data && (
         <>
           {hits.length === 0 && <p>No results.</p>}
-          {hits.map((hit) => <SearchResultItem key={hit.id} hit={hit} />)}
+          {hits.map((hit) => (
+            <SearchResultItem key={hit.id} hit={hit} />
+          ))}
           <Pagination page={page} hasNext={results.data.length > PAGE_SIZE} onPage={goToPage} />
         </>
       )}
       {browsing && (
         <label className='toggle'>
-          <input type='checkbox' checked={showRemoved} onChange={(e) => toggleRemoved(e.target.checked)} />
+          <input
+            type='checkbox'
+            checked={showRemoved}
+            onChange={(e) => toggleRemoved(e.target.checked)}
+          />
           Show removed pages
         </label>
       )}
       {browsing && documents.data && (
         <>
           {documents.data.items.length === 0 && (
-            <p className='empty'>{showRemoved ? 'No removed documents for this site.' : 'No documents for this site yet.'}</p>
+            <p className='empty'>
+              {showRemoved
+                ? 'No removed documents for this site.'
+                : 'No documents for this site yet.'}
+            </p>
           )}
           {documents.data.items.map((d) => (
             <article key={d.id}>
-              <h2><Link to={ROUTES.document(d.id)}>{d.title ?? d.url}</Link></h2>
+              <h2>
+                <Link to={ROUTES.document(d.id)}>{d.title ?? d.url}</Link>
+              </h2>
               <div className='meta-line'>
                 <span className='badge'>{d.site_key}</span>
                 {d.status === 'removed' && <span className='badge failed'>removed</span>}

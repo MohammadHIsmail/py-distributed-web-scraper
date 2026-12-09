@@ -6,7 +6,9 @@ import App from './App'
 import './index.css'
 
 // One retry smooths over a network blip; no refetch on window focus stops the dashboard flickering.
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+})
 
 // StrictMode runs effects twice in development to surface bugs; it does nothing in production.
 createRoot(document.getElementById('root')!).render(

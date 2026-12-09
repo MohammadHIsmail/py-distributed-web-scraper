@@ -16,8 +16,12 @@ export default function AppNav() {
         <NavLink to={ROUTES.search}>Search</NavLink>
         <NavLink to={ROUTES.ask}>Ask</NavLink>
       </div>
-      <span className='nav-user'>{me?.email} ({me?.role})</span>
-      <button className='secondary small' onClick={() => logout.mutate()}>Sign out</button>
+      <span className='nav-user'>
+        {me?.email} ({me?.role})
+      </span>
+      <button className='secondary small' onClick={() => logout.mutate()}>
+        Sign out
+      </button>
     </nav>
   )
 }

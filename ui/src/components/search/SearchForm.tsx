@@ -22,9 +22,19 @@ export default function SearchForm({ sites, onSearch }: Props) {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Keywords' />
       {/* Remember the new site and search again at once. The new value is passed in because the
           'site' state variable only updates after this handler returns. */}
-      <select value={site} onChange={(e) => { setSite(e.target.value); run(e.target.value) }}>
+      <select
+        value={site}
+        onChange={(e) => {
+          setSite(e.target.value)
+          run(e.target.value)
+        }}
+      >
         <option value=''>All sites</option>
-        {sites.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
+        {sites.map((s) => (
+          <option key={s.key} value={s.key}>
+            {s.name}
+          </option>
+        ))}
       </select>
       <button type='submit'>Search</button>
     </form>

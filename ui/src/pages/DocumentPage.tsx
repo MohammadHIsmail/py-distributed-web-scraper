@@ -21,22 +21,31 @@ export default function DocumentPage() {
   return (
     <main>
       <AppNav />
-      <h1>{shown.title} {doc.data.status === 'removed' && <em>(removed)</em>}</h1>
+      <h1>
+        {shown.title} {doc.data.status === 'removed' && <em>(removed)</em>}
+      </h1>
       <p className='meta'>
         Site: {doc.data.site} | Version {shown.version_number} | Source:{' '}
-        <a href={doc.data.url} target='_blank' rel='noopener noreferrer'>{doc.data.url}</a>
+        <a href={doc.data.url} target='_blank' rel='noopener noreferrer'>
+          {doc.data.url}
+        </a>
       </p>
       {Object.entries(shown.fields ?? {}).length > 0 && (
         <dl>
           {Object.entries(shown.fields).map(([key, value]) => (
-            <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
           ))}
         </dl>
       )}
       <h2>Version history</h2>
       <VersionList versions={versions.data ?? []} selected={selected} onSelect={setSelected} />
       <h2>Content</h2>
-      {shown.blocks.map((block) => <BlockView key={block.position} block={block} />)}
+      {shown.blocks.map((block) => (
+        <BlockView key={block.position} block={block} />
+      ))}
       <h2>Links on this page</h2>
       <LinkList links={doc.data.links} />
       <RawHtml pageId={doc.data.page_id} />

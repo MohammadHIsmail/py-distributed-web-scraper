@@ -6,7 +6,9 @@ const viewer = {
   password: process.env.VIEWER_PASSWORD ?? 'change-me-viewer',
 }
 
-test('a viewer signs in, sees the dashboard without admin controls, and searches', async ({ page }) => {
+test('a viewer signs in, sees the dashboard without admin controls, and searches', async ({
+  page,
+}) => {
   await page.goto('/')
   await page.getByLabel('Email').fill(viewer.email)
   await page.getByLabel('Password').fill(viewer.password)

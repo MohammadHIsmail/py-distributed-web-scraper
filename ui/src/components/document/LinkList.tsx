@@ -8,7 +8,9 @@ export default function LinkList({ links }: Props) {
   return (
     <ul>
       {links.map((link, i) => (
-        <li key={i}>{link.link_text || link.target_url} ({link.target_url})</li>
+        <li key={i}>
+          {link.link_text || link.target_url} ({link.target_url})
+        </li>
       ))}
     </ul>
   )

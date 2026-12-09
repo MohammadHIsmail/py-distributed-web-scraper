@@ -4,7 +4,11 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   // In dev, /api goes to the FastAPI server with the prefix removed, as nginx does in production.
-  server: { proxy: { '/api': { target: 'http://localhost:8000', rewrite: (p) => p.replace(/^[/]api/, '') } } },
+  server: {
+    proxy: {
+      '/api': { target: 'http://localhost:8000', rewrite: (p) => p.replace(/^[/]api/, '') },
+    },
+  },
   test: {
     // jsdom gives the tests a fake browser DOM, so components can render without a real browser.
     environment: 'jsdom',

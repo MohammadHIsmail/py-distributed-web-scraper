@@ -4,7 +4,11 @@ import { POLL_INTERVAL_MS } from '../constants/config'
 import { queryKeys } from '../constants/queryKeys'
 
 export function useDeadLetters() {
-  return useQuery({ queryKey: queryKeys.deadLetters, queryFn: getDeadLetters, refetchInterval: POLL_INTERVAL_MS })
+  return useQuery({
+    queryKey: queryKeys.deadLetters,
+    queryFn: getDeadLetters,
+    refetchInterval: POLL_INTERVAL_MS,
+  })
 }
 
 // After a retry, refresh the list: the job leaves the open queue.

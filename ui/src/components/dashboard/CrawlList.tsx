@@ -9,16 +9,24 @@ export default function CrawlList({ crawls }: Props) {
   return (
     <table>
       <thead>
-        <tr><th>Site</th><th>Mode</th><th>Status</th><th>Progress</th></tr>
+        <tr>
+          <th>Site</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th>Progress</th>
+        </tr>
       </thead>
       <tbody>
         {crawls.map((crawl) => (
           <tr key={crawl.id}>
             <td>{crawl.site_key}</td>
             <td>{crawl.mode}</td>
-            <td><span className={'badge ' + crawl.status}>{crawl.status}</span></td>
             <td>
-              <progress value={crawl.finished} max={Math.max(crawl.total, 1)} /> {crawl.finished}/{crawl.total}
+              <span className={'badge ' + crawl.status}>{crawl.status}</span>
+            </td>
+            <td>
+              <progress value={crawl.finished} max={Math.max(crawl.total, 1)} /> {crawl.finished}/
+              {crawl.total}
             </td>
           </tr>
         ))}

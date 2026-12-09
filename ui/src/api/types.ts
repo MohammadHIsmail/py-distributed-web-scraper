@@ -3,11 +3,30 @@ import type { CrawlMode } from '../constants/config'
 // These types mirror the JSON the API returns (Section 10). If a field changes there, change it here too.
 export type Role = 'admin' | 'viewer'
 export type Me = { email: string; role: Role }
-export type Health = { status: string; db: boolean; redis: boolean; queue_depth: number | null; active_workers: number }
+export type Health = {
+  status: string
+  db: boolean
+  redis: boolean
+  queue_depth: number | null
+  active_workers: number
+}
 export type Site = { key: string; name: string; base_url: string; fetch_mode: string; rps: number }
 
-export type Crawl = { id: string; site_key: string; mode: CrawlMode; status: string; total: number; finished: number }
-export type CrawlError = { url: string; status: string; attempts: number; last_error: string; updated_at: string }
+export type Crawl = {
+  id: string
+  site_key: string
+  mode: CrawlMode
+  status: string
+  total: number
+  finished: number
+}
+export type CrawlError = {
+  url: string
+  status: string
+  attempts: number
+  last_error: string
+  updated_at: string
+}
 export type CrawlDetail = Crawl & { counts: Record<string, number>; errors: CrawlError[] }
 export type DeadLetter = {
   id: number
@@ -28,8 +47,19 @@ export type DocumentSummary = {
   // title is null when a document has no stored version yet
   title: string | null
 }
-export type DocumentList = { items: DocumentSummary[]; total: number; limit: number; offset: number }
-export type SearchHit = { id: string; site_key: string; url: string; title: string; snippet: string }
+export type DocumentList = {
+  items: DocumentSummary[]
+  total: number
+  limit: number
+  offset: number
+}
+export type SearchHit = {
+  id: string
+  site_key: string
+  url: string
+  title: string
+  snippet: string
+}
 
 // One content block of a document; which of the data fields exist depends on its type.
 export type Block = {

@@ -19,10 +19,14 @@ export default function Pagination({ page, hasNext, onPage, totalPages }: Props)
   if (page === 0 && !hasNext) return null
   return (
     <nav className='pagination' aria-label='Pages'>
-      <button className='secondary' disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+      <button className='secondary' disabled={page === 0} onClick={() => onPage(page - 1)}>
+        Previous
+      </button>
       {totalPages === undefined ? (
         // A search does not know how many pages exist, so it says which page this is and nothing more.
-        <span className='page current' aria-current='page'>Page {page + 1}</span>
+        <span className='page current' aria-current='page'>
+          Page {page + 1}
+        </span>
       ) : (
         pageNumbers(page, totalPages).map((n) => (
           <button
@@ -36,7 +40,9 @@ export default function Pagination({ page, hasNext, onPage, totalPages }: Props)
           </button>
         ))
       )}
-      <button className='secondary' disabled={!hasNext} onClick={() => onPage(page + 1)}>Next</button>
+      <button className='secondary' disabled={!hasNext} onClick={() => onPage(page + 1)}>
+        Next
+      </button>
     </nav>
   )
 }

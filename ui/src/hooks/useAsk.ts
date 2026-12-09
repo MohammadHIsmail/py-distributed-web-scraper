@@ -15,7 +15,8 @@ export function useAsk() {
       let reply = await askQuestion(vars.question, vars.site, vars.mode ?? 'rag')
       let polls = 0
       while (reply.status === 'queued') {
-        if (polls++ >= MAX_POLLS) throw new Error('The answer is taking too long. Try again in a moment.')
+        if (polls++ >= MAX_POLLS)
+          throw new Error('The answer is taking too long. Try again in a moment.')
         await sleep(POLL_MS)
         reply = await getAsk(reply.id)
       }

@@ -27,9 +27,15 @@ export default function AskPage() {
         />
         <select value={site} onChange={(e) => setSite(e.target.value)} aria-label='Site'>
           <option value=''>All sites</option>
-          {(sites.data ?? []).map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
+          {(sites.data ?? []).map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.name}
+            </option>
+          ))}
         </select>
-        <button type='submit' disabled={ask.isPending}>Ask</button>
+        <button type='submit' disabled={ask.isPending}>
+          Ask
+        </button>
       </form>
       {ask.isPending && <p>Thinking...</p>}
       {ask.error && <p role='alert'>{ask.error.message}</p>}

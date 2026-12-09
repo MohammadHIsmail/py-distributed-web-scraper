@@ -8,7 +8,11 @@ export default function Snippet({ text }: Props) {
   return (
     <p>
       {splitSnippet(text).map((part, index) =>
-        part.highlighted ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>,
+        part.highlighted ? (
+          <mark key={index}>{part.text}</mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
       )}
     </p>
   )
