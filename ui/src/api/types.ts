@@ -88,7 +88,7 @@ export type DocumentDetail = {
 }
 export type VersionSummary = { version_number: number; crawled_at: string; content_hash: string }
 export type RawPage = { status_code: number; fetched_at: string; html: string }
-export type Citation = { number: number; url: string; snippet: string; chunk_id: number }
+export type Citation = { number: number; url: string; snippet: string; chunk_id: number | string }
 export type Claim = { text: string; citations: Citation[] }
 export type Source = {
   number: number
@@ -113,9 +113,35 @@ export type AskDone = {
   answer: string
   claims: Claim[]
   removed: number
-  sources: Source[]
+  sources: AnySource[]
+  subgraph?: Subgraph
   model: string
   latency_ms: number
 }
 export type AskQueued = { id: string; status: 'queued' }
 export type AskReply = AskDone | AskQueued
+export type FactSource = {
+  number: number
+  kind: 'fact'
+  edge_id: number
+  url: string
+  urls: string[]
+  text: string
+}
+export type AnySource = Source | FactSource
+export type GraphNode = { id: number; type: string; name: string; depth: number }
+export type GraphEdge = {
+  id: number
+  type: string
+  src: number
+  dst: number
+  props: Record<string, string>
+}
+export type Subgraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
+export type NodeHit = { id: number; type: string; key: string; name: string; degree: number }
+export type EdgeEvidence = {
+  url: string
+  span: string
+  document_version: number
+  chunk_id: number | null
+}
