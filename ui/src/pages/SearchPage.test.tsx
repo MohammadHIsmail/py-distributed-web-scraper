@@ -7,17 +7,26 @@ import { renderApp } from '../test/renderApp'
 import { server } from '../test/server'
 
 // The ⟦ ⟧ characters are the highlight markers the API puts around matched words.
-const hit = { id: 'doc-1', site_key: 'homebrew', url: 'https://x.test/wget', title: 'Sorting Lists',
-  snippet: 'Use the ⟦sort⟧ method' }
+const hit = {
+  id: 'doc-1',
+  site_key: 'homebrew',
+  url: 'https://x.test/wget',
+  title: 'Sorting Lists',
+  snippet: 'Use the ⟦sort⟧ method',
+}
 
 describe('SearchPage', () => {
   it('shows highlighted results that link to the document', async () => {
     mockLoggedIn(VIEWER)
-    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
-    server.use(http.get(url('/search'), ({ request }) => {
-      const q = new URL(request.url).searchParams.get('q')
-      return HttpResponse.json(q === 'sort' ? [hit] : [])
-    }))
+    mockGet('/sites', [
+      { key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 },
+    ])
+    server.use(
+      http.get(url('/search'), ({ request }) => {
+        const q = new URL(request.url).searchParams.get('q')
+        return HttpResponse.json(q === 'sort' ? [hit] : [])
+      }),
+    )
     const { container } = renderApp('/search')
     const user = userEvent.setup()
     await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
@@ -40,13 +49,17 @@ describe('SearchPage', () => {
 
   it('searches again when the site changes, without pressing Search', async () => {
     mockLoggedIn(VIEWER)
-    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    mockGet('/sites', [
+      { key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 },
+    ])
     const sitesSeen: (string | null)[] = []
-    server.use(http.get(url('/search'), ({ request }) => {
-      // Record the site parameter of every request so the test can check the second one.
-      sitesSeen.push(new URL(request.url).searchParams.get('site'))
-      return HttpResponse.json([])
-    }))
+    server.use(
+      http.get(url('/search'), ({ request }) => {
+        // Record the site parameter of every request so the test can check the second one.
+        sitesSeen.push(new URL(request.url).searchParams.get('site'))
+        return HttpResponse.json([])
+      }),
+    )
     renderApp('/search')
     const user = userEvent.setup()
     await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
@@ -61,11 +74,17 @@ describe('SearchPage', () => {
     mockLoggedIn(VIEWER)
     mockGet('/sites', [])
     // 11 hits: PAGE_SIZE (10) shown plus the one extra row that means 'there is more'.
-    const many = Array.from({ length: 11 }, (_, i) => ({ ...hit, id: 'doc-' + i, title: 'Result ' + i }))
-    server.use(http.get(url('/search'), ({ request }) => {
-      const offset = new URL(request.url).searchParams.get('offset')
-      return HttpResponse.json(offset === '0' ? many : [])
+    const many = Array.from({ length: 11 }, (_, i) => ({
+      ...hit,
+      id: 'doc-' + i,
+      title: 'Result ' + i,
     }))
+    server.use(
+      http.get(url('/search'), ({ request }) => {
+        const offset = new URL(request.url).searchParams.get('offset')
+        return HttpResponse.json(offset === '0' ? many : [])
+      }),
+    )
     renderApp('/search')
     const user = userEvent.setup()
     await user.type(await screen.findByPlaceholderText('Keywords'), 'sort')
@@ -78,17 +97,33 @@ describe('SearchPage', () => {
 
   it('lists a site without keywords', async () => {
     mockLoggedIn(VIEWER)
-    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
+    mockGet('/sites', [
+      { key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 },
+    ])
     const search = vi.fn()
     server.use(
-      http.get(url('/search'), () => { search(); return HttpResponse.json([]) }),
+      http.get(url('/search'), () => {
+        search()
+        return HttpResponse.json([])
+      }),
       http.get(url('/documents'), ({ request }) => {
         const site = new URL(request.url).searchParams.get('site')
         return HttpResponse.json({
-          items: site === 'homebrew'
-            ? [{ id: 'doc-9', site_key: 'homebrew', url: 'https://x.test/jq', status: 'active', title: 'jq' }]
-            : [],
-          total: 1, limit: 10, offset: 0,
+          items:
+            site === 'homebrew'
+              ? [
+                  {
+                    id: 'doc-9',
+                    site_key: 'homebrew',
+                    url: 'https://x.test/jq',
+                    status: 'active',
+                    title: 'jq',
+                  },
+                ]
+              : [],
+          total: 1,
+          limit: 10,
+          offset: 0,
         })
       }),
     )
@@ -105,12 +140,22 @@ describe('SearchPage', () => {
 
   it('lists the removed documents of a site when "Show removed pages" is ticked', async () => {
     mockLoggedIn(VIEWER)
-    mockGet('/sites', [{ key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 }])
-    server.use(http.get(url('/documents'), ({ request }) => {
-      const status = new URL(request.url).searchParams.get('status')
-      const item = { id: 'doc-1', site_key: 'homebrew', url: 'https://x.test/old', status, title: status === 'removed' ? 'Old page' : 'Live page' }
-      return HttpResponse.json({ items: [item], total: 1, limit: 10, offset: 0 })
-    }))
+    mockGet('/sites', [
+      { key: 'homebrew', name: 'Homebrew', base_url: '', fetch_mode: 'http', rps: 1 },
+    ])
+    server.use(
+      http.get(url('/documents'), ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status')
+        const item = {
+          id: 'doc-1',
+          site_key: 'homebrew',
+          url: 'https://x.test/old',
+          status,
+          title: status === 'removed' ? 'Old page' : 'Live page',
+        }
+        return HttpResponse.json({ items: [item], total: 1, limit: 10, offset: 0 })
+      }),
+    )
     renderApp('/search')
     const user = userEvent.setup()
     await screen.findByRole('option', { name: 'Homebrew' })

@@ -9,7 +9,8 @@ export const queryKeys = {
   deadLetters: ['dlq'] as const,
   // The page is part of the key, so every page is cached separately.
   search: (q: string, site: string, page: number) => ['search', q, site, page] as const,
-  documents: (site: string, page: number, status: string) => ['documents', site, page, status] as const,
+  documents: (site: string, page: number, status: string) =>
+    ['documents', site, page, status] as const,
   document: (id: string | undefined) => ['document', id] as const,
   versions: (id: string | undefined) => ['versions', id] as const,
   version: (id: string | undefined, number: number | null) => ['version', id, number] as const,

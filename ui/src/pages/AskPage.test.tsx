@@ -7,15 +7,35 @@ import { renderApp } from '../test/renderApp'
 import { server } from '../test/server'
 
 const source = {
-  number: 1, chunk_id: 5, url: 'https://x.test/wget', site_key: 'homebrew',
-  heading_path: ['wget', 'License'], document_version: 2, text: 'wget > License\nGPL-3.0-or-later',
-  score: 0.03, keyword_rank: 1, vector_rank: 2,
+  number: 1,
+  chunk_id: 5,
+  url: 'https://x.test/wget',
+  site_key: 'homebrew',
+  heading_path: ['wget', 'License'],
+  document_version: 2,
+  text: 'wget > License\nGPL-3.0-or-later',
+  score: 0.03,
+  keyword_rank: 1,
+  vector_rank: 2,
   document_id: 'd1',
 }
 const done = {
-  id: 'r1', status: 'done', mode: 'rag', question: 'q', answered: true, answer: 'x[1]', removed: 0,
-  claims: [{ text: 'wget uses the GPL.', citations: [{ number: 1, url: source.url, snippet: 'GPL-3.0-or-later', chunk_id: 5 }] }],
-  sources: [source], model: 'fake-chat', latency_ms: 10,
+  id: 'r1',
+  status: 'done',
+  mode: 'rag',
+  question: 'q',
+  answered: true,
+  answer: 'x[1]',
+  removed: 0,
+  claims: [
+    {
+      text: 'wget uses the GPL.',
+      citations: [{ number: 1, url: source.url, snippet: 'GPL-3.0-or-later', chunk_id: 5 }],
+    },
+  ],
+  sources: [source],
+  model: 'fake-chat',
+  latency_ms: 10,
 }
 
 async function ask(text: string) {
@@ -36,11 +56,19 @@ describe('AskPage', () => {
     expect(screen.getByRole('link', { name: 'https://x.test/wget' })).toBeInTheDocument()
     expect(screen.getByText('GPL-3.0-or-later')).toBeInTheDocument()
     expect(screen.getByText(/version 2/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'stored copy' })).toHaveAttribute('href', '/documents/d1')
+    expect(screen.getByRole('link', { name: 'stored copy' })).toHaveAttribute(
+      'href',
+      '/documents/d1',
+    )
   })
 
   it('shows a refusal without citations', async () => {
-    const refusal = { ...done, answered: false, answer: 'The crawled pages do not contain enough information.', claims: [] }
+    const refusal = {
+      ...done,
+      answered: false,
+      answer: 'The crawled pages do not contain enough information.',
+      claims: [],
+    }
     server.use(http.post(url('/ask'), () => HttpResponse.json(refusal)))
     await ask('what is the weather?')
     expect(await screen.findByRole('status')).toHaveTextContent('do not contain enough information')
@@ -48,7 +76,11 @@ describe('AskPage', () => {
   })
 
   it('shows an error from the API', async () => {
-    server.use(http.post(url('/ask'), () => HttpResponse.json({ detail: 'RAG is not enabled' }, { status: 503 })))
+    server.use(
+      http.post(url('/ask'), () =>
+        HttpResponse.json({ detail: 'RAG is not enabled' }, { status: 503 }),
+      ),
+    )
     await ask('anything at all')
     expect(await screen.findByRole('alert')).toHaveTextContent('RAG is not enabled')
   })

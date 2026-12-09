@@ -3,11 +3,19 @@ import { getDocument, getRawPage, getVersion, getVersions } from '../api/endpoin
 import { queryKeys } from '../constants/queryKeys'
 
 export function useDocument(id: string | undefined) {
-  return useQuery({ queryKey: queryKeys.document(id), queryFn: () => getDocument(id!), enabled: id !== undefined })
+  return useQuery({
+    queryKey: queryKeys.document(id),
+    queryFn: () => getDocument(id!),
+    enabled: id !== undefined,
+  })
 }
 
 export function useVersions(id: string | undefined) {
-  return useQuery({ queryKey: queryKeys.versions(id), queryFn: () => getVersions(id!), enabled: id !== undefined })
+  return useQuery({
+    queryKey: queryKeys.versions(id),
+    queryFn: () => getVersions(id!),
+    enabled: id !== undefined,
+  })
 }
 
 // An older version chosen in the list; fetched only once one is selected.

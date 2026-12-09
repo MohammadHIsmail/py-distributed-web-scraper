@@ -22,12 +22,20 @@ export default function BlockView({ block }: Props) {
         <table>
           {block.data.headers && block.data.headers.length > 0 && (
             <thead>
-              <tr>{block.data.headers.map((h, i) => <th key={i}>{h}</th>)}</tr>
+              <tr>
+                {block.data.headers.map((h, i) => (
+                  <th key={i}>{h}</th>
+                ))}
+              </tr>
             </thead>
           )}
           <tbody>
             {(block.data.rows ?? []).map((row, i) => (
-              <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>
+              <tr key={i}>
+                {row.map((cell, j) => (
+                  <td key={j}>{cell}</td>
+                ))}
+              </tr>
             ))}
           </tbody>
         </table>

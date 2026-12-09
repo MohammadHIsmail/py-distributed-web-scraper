@@ -6,7 +6,11 @@ import { queryKeys } from '../constants/queryKeys'
 
 // The crawl list refreshes by polling, so progress bars move without a page reload.
 export function useCrawls() {
-  return useQuery({ queryKey: queryKeys.crawls, queryFn: getCrawls, refetchInterval: POLL_INTERVAL_MS })
+  return useQuery({
+    queryKey: queryKeys.crawls,
+    queryFn: getCrawls,
+    refetchInterval: POLL_INTERVAL_MS,
+  })
 }
 
 export function useCrawlDetail(id: string | undefined) {
@@ -23,7 +27,8 @@ export function useCrawlDetail(id: string | undefined) {
 export function useStartCrawl() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { siteKey: string; mode: CrawlMode }) => startCrawl(input.siteKey, input.mode),
+    mutationFn: (input: { siteKey: string; mode: CrawlMode }) =>
+      startCrawl(input.siteKey, input.mode),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.crawls }),
   })
 }

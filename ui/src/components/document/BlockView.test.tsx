@@ -13,7 +13,11 @@ describe('BlockView', () => {
   })
 
   it('renders an ordered list', () => {
-    render(<BlockView block={{ ...base, type: 'list', data: { ordered: true, items: ['one', 'two'] } }} />)
+    render(
+      <BlockView
+        block={{ ...base, type: 'list', data: { ordered: true, items: ['one', 'two'] } }}
+      />,
+    )
     expect(screen.getByRole('list').tagName).toBe('OL')
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })

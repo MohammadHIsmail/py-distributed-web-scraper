@@ -5,7 +5,9 @@ import App from '../App'
 
 export function renderApp(route = '/') {
   // A fresh client per render, so cached data never leaks between tests; retries off so errors show at once.
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>

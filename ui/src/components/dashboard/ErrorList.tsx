@@ -8,7 +8,12 @@ export default function ErrorList({ errors }: Props) {
   return (
     <table>
       <thead>
-        <tr><th>URL</th><th>Status</th><th>Attempts</th><th>Error</th></tr>
+        <tr>
+          <th>URL</th>
+          <th>Status</th>
+          <th>Attempts</th>
+          <th>Error</th>
+        </tr>
       </thead>
       <tbody>
         {errors.map((error) => (

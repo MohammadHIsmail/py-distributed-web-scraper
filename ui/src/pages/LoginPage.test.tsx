@@ -24,10 +24,12 @@ describe('LoginPage', () => {
   })
 
   it('opens the dashboard after a successful login', async () => {
-    let signedIn = false  // the mock session starts logged out and flips when the login call arrives
+    let signedIn = false // the mock session starts logged out and flips when the login call arrives
     server.use(
       http.get(url('/auth/me'), () =>
-        signedIn ? HttpResponse.json(VIEWER) : HttpResponse.json({ detail: 'Not authenticated' }, { status: 401 }),
+        signedIn
+          ? HttpResponse.json(VIEWER)
+          : HttpResponse.json({ detail: 'Not authenticated' }, { status: 401 }),
       ),
       http.post(url('/auth/login'), () => {
         signedIn = true

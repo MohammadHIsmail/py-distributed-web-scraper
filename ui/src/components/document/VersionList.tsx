@@ -1,7 +1,11 @@
 import type { VersionSummary } from '../../api/types'
 import { formatDateTime } from '../../utils/format'
 
-type Props = { versions: VersionSummary[]; selected: number | null; onSelect: (number: number) => void }
+type Props = {
+  versions: VersionSummary[]
+  selected: number | null
+  onSelect: (number: number) => void
+}
 
 export default function VersionList({ versions, selected, onSelect }: Props) {
   // Until one is picked, the newest version is the one on screen.
