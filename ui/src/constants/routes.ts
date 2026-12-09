@@ -4,6 +4,7 @@ export const ROUTES = {
   dashboard: '/',
   search: '/search',
   ask: '/ask',
+  graph: '/graph',
   document: (id: string) => '/documents/' + id,
 } as const
 

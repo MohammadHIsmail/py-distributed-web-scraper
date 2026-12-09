@@ -9,11 +9,14 @@ import type {
   DocumentDetail,
   DocumentList,
   DocumentVersion,
+  EdgeEvidence,
   Health,
   Me,
+  NodeHit,
   RawPage,
   SearchHit,
   Site,
+  Subgraph,
   VersionSummary,
 } from './types'
 
@@ -69,6 +72,12 @@ export const getVersions = (id: string) =>
 export const getVersion = (id: string, number: number) =>
   request<DocumentVersion>('/documents/' + id + '/versions/' + number)
 export const getRawPage = (pageId: number) => request<RawPage>('/pages/' + pageId + '/raw')
+export const searchNodes = (q: string) =>
+  request<{ nodes: NodeHit[] }>('/graph/nodes?q=' + encodeURIComponent(q))
+export const getNeighbors = (id: number, depth: number) =>
+  request<Subgraph>('/graph/nodes/' + id + '/neighbors?depth=' + depth)
+export const getEdgeEvidence = (id: number) =>
+  request<{ evidence: EdgeEvidence[] }>('/graph/edges/' + id + '/evidence')
 // The API answers 200 with the result, or 202 with an id while the job is still running.
 export const askQuestion = (question: string, site: string, mode: 'rag' | 'graph' = 'rag') =>
   request<AskReply>('/ask', post({ question, site: site || null, mode }))

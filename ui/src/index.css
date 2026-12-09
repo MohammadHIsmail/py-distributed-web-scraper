@@ -207,8 +207,8 @@ button.small {
   gap: 12px;
   margin: 12px 0 20px;
 }
-.toolbar input[placeholder='Keywords'] {
-  flex: 1 1 260px;
+.toolbar input {
+  flex: 1 1 320px;
 }
 .toolbar select {
   min-width: 170px;
@@ -216,12 +216,16 @@ button.small {
 .panel .toolbar {
   margin: 8px 0 4px;
 }
-.toolbar input[aria-label='Question'] {
-  flex: 1 1 360px;
-}
 .answer {
   margin: 12px 0;
   line-height: 1.5;
+}
+.claims {
+  margin: 12px 0;
+  padding-left: 22px;
+}
+.claims li {
+  margin: 6px 0;
 }
 
 /* ---------- Sign-in page ---------- */
@@ -521,19 +525,40 @@ code {
   vertical-align: super;
   margin-left: 2px;
 }
+
 .sources {
   padding-left: 1.2em;
 }
 .source {
   margin-bottom: 1rem;
 }
+
 .source blockquote {
   margin: 0.4rem 0 0 0;
   padding-left: 0.8rem;
   border-left: 3px solid #999;
   font-style: italic;
 }
+
 .refusal {
   padding: 0.8rem;
   border: 1px dashed #999;
+}
+
+.graph-view {
+  height: 480px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  margin: 1rem 0;
+}
+
+.node-hits {
+  list-style: none;
+  padding: 0;
+}
+
+.evidence blockquote {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid #94a3b8;
 }

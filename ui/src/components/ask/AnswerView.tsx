@@ -1,25 +1,35 @@
 import { Link } from 'react-router-dom'
-import type { AskDone, Source } from '../../api/types'
+import type { AnySource, AskDone, FactSource } from '../../api/types'
+import GraphView from '../graph/GraphView'
 import { ROUTES } from '../../constants/routes'
 
 // The sorted, distinct citation numbers of one claim.
 const numbersOf = (claim: AskDone['claims'][number]) =>
   [...new Set(claim.citations.map((c) => c.number))].sort((a, b) => a - b)
 
-function SourceCard({ source, quotes }: { source: Source; quotes: string[] }) {
+const isFact = (s: AnySource): s is FactSource => 'kind' in s && s.kind === 'fact'
+
+function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] }) {
   return (
     <li id={'source-' + source.number} className='source'>
       <strong>[{source.number}]</strong>{' '}
       <a href={source.url} target='_blank' rel='noreferrer'>
         {source.url}
       </a>
-      <div className='meta-line'>
-        <span className='badge'>{source.site_key}</span>
-        <span>version {source.document_version}</span>
-        {source.fetched_at && <span>crawled {source.fetched_at.slice(0, 10)}</span>}
-        <span>{source.heading_path.join(' › ')}</span>
-        {source.document_id && <Link to={ROUTES.document(source.document_id)}>stored copy</Link>}
-      </div>
+      {isFact(source) ? (
+        <div className='meta-line'>
+          <span className='badge'>graph fact</span>
+          <span>{source.text}</span>
+        </div>
+      ) : (
+        <div className='meta-line'>
+          <span className='badge'>{source.site_key}</span>
+          <span>version {source.document_version}</span>
+          {source.fetched_at && <span>crawled {source.fetched_at.slice(0, 10)}</span>}
+          <span>{source.heading_path.join(' › ')}</span>
+          {source.document_id && <Link to={ROUTES.document(source.document_id)}>stored copy</Link>}
+        </div>
+      )}
       {quotes.map((q, i) => (
         <blockquote key={i}>{q}</blockquote>
       ))}
@@ -45,18 +55,33 @@ export default function AnswerView({ result }: { result: AskDone }) {
   const others = result.sources.filter((s) => !quotes.has(s.number))
   return (
     <section className='answer'>
-      <p>
-        {result.claims.map((claim, i) => (
-          <span key={i}>
-            {claim.text}{' '}
-            {numbersOf(claim).map((n) => (
-              <a key={n} className='cite' href={'#source-' + n}>
-                [{n}]
-              </a>
-            ))}{' '}
-          </span>
-        ))}
-      </p>
+      {result.claims.length > 2 ? (
+        <ul className='claims'>
+          {result.claims.map((claim, i) => (
+            <li key={i}>
+              {claim.text}{' '}
+              {numbersOf(claim).map((n) => (
+                <a key={n} className='cite' href={'#source-' + n}>
+                  [{n}]
+                </a>
+              ))}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          {result.claims.map((claim, i) => (
+            <span key={i}>
+              {claim.text}{' '}
+              {numbersOf(claim).map((n) => (
+                <a key={n} className='cite' href={'#source-' + n}>
+                  [{n}]
+                </a>
+              ))}{' '}
+            </span>
+          ))}
+        </p>
+      )}
       <h2>Sources</h2>
       <ol className='sources'>
         {cited.map((s) => (
@@ -71,6 +96,12 @@ export default function AnswerView({ result }: { result: AskDone }) {
               <SourceCard key={s.number} source={s} quotes={[]} />
             ))}
           </ol>
+        </details>
+      )}
+      {result.subgraph && result.subgraph.nodes.length > 0 && (
+        <details open>
+          <summary>Graph used for this answer</summary>
+          <GraphView subgraph={result.subgraph} />
         </details>
       )}
     </section>
