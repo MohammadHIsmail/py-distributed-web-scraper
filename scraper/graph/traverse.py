@@ -69,3 +69,53 @@ def neighbors(
         'edges': [dict(e) for e in edges],
         'truncated': truncated,
     }
+
+
+# Nodes whose name or alias contains the text, best first: an exact name, then the most connected.
+def search_nodes(conn, text: str, limit: int = 20) -> list[dict]:
+    like = '%' + text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+    rows = conn.execute(
+        """
+        SELECT n.id, n.type, n.key, n.name,
+               (SELECT count(*) FROM kg_edge e WHERE e.src_id = n.id OR e.dst_id = n.id) AS degree
+        FROM kg_node n
+        WHERE n.name ILIKE %(like)s
+           OR EXISTS (SELECT 1 FROM kg_alias a WHERE a.node_id = n.id AND a.alias ILIKE %(like)s)
+        ORDER BY (lower(n.name) = lower(%(text)s)) DESC, degree DESC, n.id
+        LIMIT %(limit)s
+        """,
+        {'like': like, 'text': text, 'limit': limit},
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+# One node with its other spellings and a few pieces of evidence. None if there is no such node.
+def node_detail(conn, node_id: int) -> dict | None:
+    node = conn.execute(
+        'SELECT id, type, key, name, props FROM kg_node WHERE id = %s', (node_id,)
+    ).fetchone()
+    if node is None:
+        return None
+    aliases = conn.execute(
+        'SELECT alias FROM kg_alias WHERE node_id = %s ORDER BY alias', (node_id,)
+    ).fetchall()
+    evidence = conn.execute(
+        'SELECT source_url AS url, span, document_version FROM kg_evidence WHERE node_id = %s ORDER BY id LIMIT 20',
+        (node_id,),
+    ).fetchall()
+    return {
+        **node,
+        'aliases': [a['alias'] for a in aliases],
+        'evidence': [dict(e) for e in evidence],
+    }
+
+
+# All evidence of one edge: the page, the exact quote, and the version of the page it came from.
+def edge_evidence(conn, edge_id: int) -> list[dict] | None:
+    if conn.execute('SELECT 1 FROM kg_edge WHERE id = %s', (edge_id,)).fetchone() is None:
+        return None
+    rows = conn.execute(
+        'SELECT source_url AS url, span, document_version, chunk_id FROM kg_evidence WHERE edge_id = %s ORDER BY id',
+        (edge_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
