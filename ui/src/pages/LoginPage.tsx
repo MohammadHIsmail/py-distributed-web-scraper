@@ -18,12 +18,23 @@ export default function LoginPage() {
       <form onSubmit={submit} className='auth-card'>
         <label>
           Email
-          <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            name='email'
+            id='login-email'
+            type='email'
+            autoComplete='username'
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label>
           Password
           <input
             type='password'
+            name='password'
+            id='login-password'
+            autoComplete='current-password'
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
