@@ -1,6 +1,6 @@
 from scraper.common.db import pool
 from scraper.graph import store, traverse
-from scraper.graph.retrieval import phrases, subgraph_for
+from scraper.graph.retrieval import phrases, seeds, subgraph_for
 
 DOC = '00000000-0000-0000-0000-000000000001'
 
@@ -112,3 +112,25 @@ def test_search_and_detail_and_edge_evidence():
             traverse.node_detail(conn, 999999) is None
             and traverse.edge_evidence(conn, 999999) is None
         )
+
+
+def test_a_registry_name_in_the_question_is_not_a_seed():
+    ids = build(('AVAILABLE_ON', 'serde', 'homebrew'), ('AVAILABLE_ON', 'itoa', 'homebrew'))
+    with pool().connection() as conn:
+        conn.execute("UPDATE kg_node SET type = 'Registry' WHERE id = %s", (ids['homebrew'],))
+        assert seeds(conn, 'which licenses do homebrew formulas use', []) == []
+        assert seeds(conn, 'what is serde on homebrew', []) == [ids['serde']]
+
+
+def test_a_hub_in_the_question_does_not_take_over_when_a_package_is_named():
+    triples = [('IN_CATEGORY', f'pkg{i}', 'homebrew formula') for i in range(60)]
+    triples.append(('IN_CATEGORY', 'acl2', 'homebrew formula'))
+    ids = build(*triples)
+    with pool().connection() as conn:
+        conn.execute(
+            "UPDATE kg_node SET type = 'Category' WHERE id = %s", (ids['homebrew formula'],)
+        )
+        assert seeds(conn, 'which license does the homebrew formula for acl2 use', []) == [
+            ids['acl2']
+        ]
+        assert seeds(conn, 'list the homebrew formula packages', []) == [ids['homebrew formula']]
