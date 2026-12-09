@@ -10,6 +10,7 @@ from scraper.api.routers import graph as module
 # TestClient makes local calls, so sockets must be allowed
 pytestmark = pytest.mark.enable_socket
 
+
 class FakePool:
     def connection(self):
         return self
