@@ -134,3 +134,8 @@ def test_a_hub_in_the_question_does_not_take_over_when_a_package_is_named():
             ids['acl2']
         ]
         assert seeds(conn, 'list the homebrew formula packages', []) == [ids['homebrew formula']]
+
+
+def test_a_four_word_name_is_found_even_with_a_full_stop_after_it():
+    found = phrases('released under the Mozilla Public License 2.0.')
+    assert 'mozilla public license 2.0' in found

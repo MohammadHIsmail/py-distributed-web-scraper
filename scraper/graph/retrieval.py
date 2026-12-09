@@ -14,14 +14,17 @@ HUB_DEGREE = 50
 def phrases(question: str) -> list[str]:
     words = re.findall(r'[a-z0-9][a-z0-9_.+-]*', question.casefold())
     found: list[str] = []
-    for size in (1, 2, 3):
+    for size in (1, 2, 3, 4):
         for start in range(len(words) - size + 1):
             run = words[start : start + size]
             text = ' '.join(run)
             if size == 1 and len(text) < 3:
                 continue
-            found.extend([text, '-'.join(run)] if size > 1 else [text])
-    return list(dict.fromkeys(found))[:80]
+            variants = [text] if size == 1 else [text, '-'.join(run)]
+            # A full stop that ends the sentence sticks to the last word ('2.0.'): try it without too.
+            variants += [v.rstrip('.') for v in variants if v.endswith('.')]
+            found.extend(variants)
+    return list(dict.fromkeys(found))[:150]
 
 
 LEXICAL = """
