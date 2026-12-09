@@ -52,6 +52,8 @@ export default function SearchPage() {
       {browsing && (
         <label className='toggle'>
           <input
+            name='show-removed'
+            id='show-removed'
             type='checkbox'
             checked={showRemoved}
             onChange={(e) => toggleRemoved(e.target.checked)}

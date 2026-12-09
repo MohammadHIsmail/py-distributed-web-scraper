@@ -15,7 +15,12 @@ export default function StartCrawlForm() {
     <section className='panel'>
       <h2>Start a crawl</h2>
       <div className='toolbar'>
-        <select value={siteKey} onChange={(e) => setSiteKey(e.target.value)}>
+        <select
+          name='site'
+          id='crawl-site'
+          value={siteKey}
+          onChange={(e) => setSiteKey(e.target.value)}
+        >
           <option value=''>Choose a site</option>
           {sites.data?.map((site) => (
             <option key={site.key} value={site.key}>
@@ -23,7 +28,12 @@ export default function StartCrawlForm() {
             </option>
           ))}
         </select>
-        <select value={mode} onChange={(e) => setMode(e.target.value as CrawlMode)}>
+        <select
+          name='mode'
+          id='crawl-mode'
+          value={mode}
+          onChange={(e) => setMode(e.target.value as CrawlMode)}
+        >
           {CRAWL_MODES.map((m) => (
             <option key={m} value={m}>
               {m}

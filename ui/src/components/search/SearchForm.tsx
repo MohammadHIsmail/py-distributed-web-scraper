@@ -19,10 +19,18 @@ export default function SearchForm({ sites, onSearch }: Props) {
   }
   return (
     <form onSubmit={submit} className='toolbar'>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Keywords' />
+      <input
+        name='q'
+        id='search-q'
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder='Keywords'
+      />
       {/* Remember the new site and search again at once. The new value is passed in because the
           'site' state variable only updates after this handler returns. */}
       <select
+        name='site'
+        id='search-site'
         value={site}
         onChange={(e) => {
           setSite(e.target.value)
