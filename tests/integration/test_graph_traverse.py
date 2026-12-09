@@ -134,3 +134,18 @@ def test_a_hub_in_the_question_does_not_take_over_when_a_package_is_named():
             ids['acl2']
         ]
         assert seeds(conn, 'list the homebrew formula packages', []) == [ids['homebrew formula']]
+
+
+def test_a_four_word_name_is_found_even_with_a_full_stop_after_it():
+    found = phrases('released under the Mozilla Public License 2.0.')
+    assert 'mozilla public license 2.0' in found
+
+
+def test_a_long_license_name_in_the_question_finds_its_node():
+    with pool().connection() as conn:
+        license_id = store.insert_node(
+            conn, 'License', 'gpl-3.0-or-later', 'GPL-3.0-or-later', 'gpl30orlater', {}
+        )
+        store.add_alias(conn, license_id, 'GNU General Public License v3.0 or later')
+        question = 'Which apps are released under the GNU General Public License v3.0 or later?'
+        assert seeds(conn, question, []) == [license_id]

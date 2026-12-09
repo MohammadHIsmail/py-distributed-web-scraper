@@ -14,14 +14,17 @@ HUB_DEGREE = 50
 def phrases(question: str) -> list[str]:
     words = re.findall(r'[a-z0-9][a-z0-9_.+-]*', question.casefold())
     found: list[str] = []
-    for size in (1, 2, 3):
+    for size in (1, 2, 3, 4):
         for start in range(len(words) - size + 1):
             run = words[start : start + size]
             text = ' '.join(run)
             if size == 1 and len(text) < 3:
                 continue
-            found.extend([text, '-'.join(run)] if size > 1 else [text])
-    return list(dict.fromkeys(found))[:80]
+            variants = [text] if size == 1 else [text, '-'.join(run)]
+            # A full stop that ends the sentence sticks to the last word ('2.0.'): try it without too.
+            variants += [v.rstrip('.') for v in variants if v.endswith('.')]
+            found.extend(variants)
+    return list(dict.fromkeys(found))[:150]
 
 
 LEXICAL = """
@@ -30,7 +33,12 @@ SELECT n.id, n.type,
 FROM kg_node n
 WHERE n.type <> 'Registry'
   AND (lower(n.name) = ANY(%(names)s)
-       OR EXISTS (SELECT 1 FROM kg_alias a WHERE a.node_id = n.id AND lower(a.alias) = ANY(%(names)s)))
+       OR EXISTS (SELECT 1 FROM kg_alias a WHERE a.node_id = n.id AND lower(a.alias) = ANY(%(names)s))
+       -- Long names are matched as text inside the question, so they do not depend on the number of words.
+       OR (length(n.name) >= 20 AND position(lower(n.name) IN %(question)s) > 0)
+       OR EXISTS (SELECT 1 FROM kg_alias a
+                  WHERE a.node_id = n.id AND length(a.alias) >= 20
+                    AND position(lower(a.alias) IN %(question)s) > 0))
 ORDER BY (n.type = 'Package') DESC, degree DESC, n.id
 LIMIT %(limit)s
 """
@@ -45,7 +53,9 @@ LIMIT %(limit)s
 
 # Where the graph walk starts: nodes the question names, then the packages the retrieved chunks are about.
 def seeds(conn, question: str, chunks: list[dict], limit: int = MAX_SEEDS) -> list[int]:
-    rows = conn.execute(LEXICAL, {'names': phrases(question), 'limit': limit}).fetchall()
+    rows = conn.execute(
+        LEXICAL, {'names': phrases(question), 'question': question.casefold(), 'limit': limit}
+    ).fetchall()
     if any(r['type'] == 'Package' for r in rows):
         # The question names a package: a hub it also mentions ('Homebrew formula') must not take over.
         rows = [r for r in rows if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
