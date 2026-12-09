@@ -15,6 +15,7 @@ export default function AppNav() {
         <NavLink to={ROUTES.dashboard}>Dashboard</NavLink>
         <NavLink to={ROUTES.search}>Search</NavLink>
         <NavLink to={ROUTES.ask}>Ask</NavLink>
+        <NavLink to={ROUTES.graph}>Graph</NavLink>
       </div>
       <span className='nav-user'>
         {me?.email} ({me?.role})
