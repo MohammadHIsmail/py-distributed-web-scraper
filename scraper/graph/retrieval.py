@@ -5,6 +5,8 @@ from scraper.graph.facts import merge_subgraphs
 
 GRAPH_DEPTH = 2
 MAX_SEEDS = 6
+# A node linked to more nodes than this is a hub; the graph walk does not pass through one either.
+HUB_DEGREE = 50
 
 
 # Every name a question could be using: single words and runs of two or three words, written
@@ -23,11 +25,13 @@ def phrases(question: str) -> list[str]:
 
 
 LEXICAL = """
-SELECT n.id FROM kg_node n
-WHERE lower(n.name) = ANY(%(names)s)
-   OR EXISTS (SELECT 1 FROM kg_alias a WHERE a.node_id = n.id AND lower(a.alias) = ANY(%(names)s))
-ORDER BY (n.type = 'Package') DESC,
-         (SELECT count(*) FROM kg_edge e WHERE e.src_id = n.id OR e.dst_id = n.id) DESC, n.id
+SELECT n.id, n.type,
+       (SELECT count(*) FROM kg_edge e WHERE e.src_id = n.id OR e.dst_id = n.id) AS degree
+FROM kg_node n
+WHERE n.type <> 'Registry'
+  AND (lower(n.name) = ANY(%(names)s)
+       OR EXISTS (SELECT 1 FROM kg_alias a WHERE a.node_id = n.id AND lower(a.alias) = ANY(%(names)s)))
+ORDER BY (n.type = 'Package') DESC, degree DESC, n.id
 LIMIT %(limit)s
 """
 FROM_CHUNKS = """
@@ -41,10 +45,11 @@ LIMIT %(limit)s
 
 # Where the graph walk starts: nodes the question names, then the packages the retrieved chunks are about.
 def seeds(conn, question: str, chunks: list[dict], limit: int = MAX_SEEDS) -> list[int]:
-    found = [
-        r['id']
-        for r in conn.execute(LEXICAL, {'names': phrases(question), 'limit': limit}).fetchall()
-    ]
+    rows = conn.execute(LEXICAL, {'names': phrases(question), 'limit': limit}).fetchall()
+    if any(r['type'] == 'Package' for r in rows):
+        # The question names a package: a hub it also mentions ('Homebrew formula') must not take over.
+        rows = [r for r in rows if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
+    found = [r['id'] for r in rows]
     ids = [c['id'] for c in chunks if isinstance(c['id'], int)]
     if ids:
         found += [
