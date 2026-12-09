@@ -95,3 +95,20 @@ def test_subgraph_for_starts_from_names_in_the_question():
 def test_one_and_two_letter_words_are_never_looked_up_as_names():
     assert 'a' not in phrases('what does a depend on')
     assert 'serde' in phrases('what does serde need')
+
+
+def test_search_and_detail_and_edge_evidence():
+    ids = build(('DEPENDS_ON', 'ripgrep', 'pcre2'))
+    with pool().connection() as conn:
+        store.add_alias(conn, ids['ripgrep'], 'rg')
+        found = traverse.search_nodes(conn, 'rg')
+        assert [n['name'] for n in found] == ['ripgrep']  # found through its alias
+        assert traverse.search_nodes(conn, '%') == []  # a percent sign is text, not a wildcard
+        detail = traverse.node_detail(conn, ids['ripgrep'])
+        assert detail['aliases'] == ['rg'] and detail['evidence'] == []
+        edge = conn.execute('SELECT id FROM kg_edge').fetchone()['id']
+        assert traverse.edge_evidence(conn, edge)[0]['span'] == 'ripgrep pcre2'
+        assert (
+            traverse.node_detail(conn, 999999) is None
+            and traverse.edge_evidence(conn, 999999) is None
+        )
