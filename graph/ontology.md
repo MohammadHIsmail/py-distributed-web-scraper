@@ -23,6 +23,7 @@ type or a relation: anything outside this list is rejected and logged (`kg_rejec
 | IN_CATEGORY | Package | Category | none |
 | AVAILABLE_ON | Package | Registry | none |
 | SAME_PROJECT_AS | Package | Package | none (links the same project in two registries) |
+| LINKS_TO | Package | Package | none (the source page links to the target page; made from the crawl's link table, not by the model) |
 
 ## Identity and merging rules (entity resolution)
 

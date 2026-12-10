@@ -38,3 +38,6 @@ edge_types:
   SAME_PROJECT_AS:
     from: Package
     to: Package
+  LINKS_TO:
+    from: Package
+    to: Package
