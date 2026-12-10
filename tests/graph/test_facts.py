@@ -104,3 +104,18 @@ def test_a_links_to_edge_reads_links_to():
         'truncated': False,
     }
     assert fact_sources(sub)[0]['text'].startswith('wget (homebrew) links to openssl (homebrew).')
+
+
+def test_the_facts_of_a_hub_are_spread_over_its_registries():
+    nodes = [node(1, 'License', 'MIT', 0)]
+    nodes += [node(10 + i, 'Package', f'a{i}', 1, f'fdroid:a{i}') for i in range(60)]
+    nodes += [node(100 + i, 'Package', f'c{i}', 1, f'crates:c{i}') for i in range(3)]
+    edges = [
+        edge(i + 1, 'LICENSED_UNDER', 10 + i, 1, f'https://f.test/{i}', 'MIT') for i in range(60)
+    ]
+    edges += [
+        edge(200 + i, 'LICENSED_UNDER', 100 + i, 1, f'https://c.test/{i}', 'MIT') for i in range(3)
+    ]
+    facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
+    assert [f['url'].split('/')[2] for f in facts[:6]] == ['f.test', 'c.test'] * 3
+    assert len(facts) == 25

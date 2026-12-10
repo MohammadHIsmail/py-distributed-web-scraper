@@ -6,6 +6,7 @@ EDGE_LIMIT = 500
 #  - hub cap: a node with more than `hub` edges (the MIT License, a registry) is shown but not walked
 #    through, otherwise every question would reach the whole graph. The start node is always walked.
 #  - edge types can be limited, and the number of nodes is capped.
+#  - when the number of nodes is capped, each registry (or node type) keeps a share
 WALK = """
 WITH RECURSIVE walk(node_id, depth, path) AS (
     SELECT %(start)s::bigint, 0, ARRAY[%(start)s::bigint]
@@ -21,9 +22,15 @@ WITH RECURSIVE walk(node_id, depth, path) AS (
       AND (w.depth = 0 OR
            (SELECT count(*) FROM kg_edge h WHERE h.src_id = w.node_id OR h.dst_id = w.node_id) <= %(hub)s)
 )
-SELECT n.id, n.type, n.key, n.name, n.props, min(w.depth) AS depth
-FROM walk w JOIN kg_node n ON n.id = w.node_id
-GROUP BY n.id ORDER BY min(w.depth), n.id LIMIT %(limit)s
+SELECT id, type, key, name, props, depth
+FROM (
+    SELECT n.id, n.type, n.key, n.name, n.props, min(w.depth) AS depth,
+           CASE WHEN n.type = 'Package' THEN split_part(n.key, ':', 1) ELSE n.type END AS kind
+    FROM walk w JOIN kg_node n ON n.id = w.node_id
+    GROUP BY n.id
+) found
+ORDER BY depth, row_number() OVER (PARTITION BY depth, kind ORDER BY id), id
+LIMIT %(limit)s
 """
 
 EDGES = """
