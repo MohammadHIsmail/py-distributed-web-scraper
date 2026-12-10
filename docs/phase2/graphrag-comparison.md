@@ -216,3 +216,87 @@ more than they declare dependencies (related packages, reverse dependencies, "se
 connect pages that the graph has no other path between. That is an expectation, not a result: it was not tested
 here, because no site in this crawl has such links.
 
+
+## After the two follow-up fixes
+
+Two fixes were made after the LINKS_TO step: the rule for `SAME_PROJECT_AS` (Fix 1) and a fair share of each
+registry when a hub's neighbours are cut (Fix 2). Their evaluation run is `graph-A-spread`, compared with
+`graph-A-links`.
+
+### Fix 1: same project only when the repository matches
+
+The rule now needs both packages to have a known repository and the two to be equal (host plus the first two path
+segments, without `www` and `.git`). A name alone no longer creates a link.
+
+- **Result:** after the graph was rebuilt from the stored pages there are 0 `SAME_PROJECT_AS` edges. The two wrong
+  links found by the link check (`tower` and `ares`) did not come back.
+- **Repository on the nodes:** 150 crates, 473 F-Droid apps and 299 formulae now carry a `repository`. These are
+  the packages that have a page of their own; the others are dependency names and the duplicate F-Droid nodes.
+- **What the data says about the field itself:** all 150 crates have the same repository,
+  `https://github.com/package-url/purl-spec`, so the crates field takes the Package URL link of the page and not
+  the project's repository. Homebrew is mostly right (`coder/aicommit`, `Farama-Foundation/Arcade-Learning-Environment`)
+  but some formulae hold a pull-request search link on `homebrew-core`. The `fdroid:tower` and `fdroid:ares`
+  nodes have no repository at all.
+- **What follows:** the rule cannot create a wrong link, because a wrong value does not equal the real repository
+  of a package in another registry. It also cannot create a right one for a crate, and it creates none on this
+  data. The cause is `find_repository` in `scraper/crawler/common_fields.py`. It was not changed, because a
+  corrected field needs the pages to be read again and the graph to be rebuilt.
+
+### Fix 2: a fair share of each registry
+
+The walk around a node with more than 200 neighbours kept the lowest ids, which around `MIT` meant one formula
+among 199 nodes. The walk and the 25 facts now take each registry in turn.
+
+| Measure | graph-A-links | graph-A-spread |
+| --- | --- | --- |
+| Recall@5, all answerable | 85% | 85% |
+| Coverage@5, all answerable | 81% | 79% |
+| Correct answers | 96% (25 of 26) | 96% (25 of 26) |
+| Wrongly refused | 4% (`ms-02`) | 4% (`ms-02`) |
+| Unanswerable refused correctly | 100% | 100% |
+
+- **No verdict changed.** All 30 questions have the same verdict in both runs.
+- **The sources changed for 9 of 30 questions.** For 8 of them the first five are the same and only the later
+  pages differ (`ms-01`, `ms-02`, `ms-03` now show more crates, and `sf-08`, `sf-09`, `un-04` lose a page from the
+  end of the list). For `mh-05` the first five changed and one of its two expected pages left them, which is the
+  whole drop in coverage (81% to 79%). Its answer stayed correct.
+- **`ms-02` did not improve.** The fix was meant for this question, and the diagnosis behind it was wrong (next
+  section).
+
+### ms-02: the question never reaches the license node
+
+The explanation in "Three failures" above (the only starting point is `MIT`, with 430 links, and the 25 facts are
+the first ones by id) is wrong. The seeds of this question, printed with the same code path the answer uses, are
+the formula `rust` and the category `Rust crate`. `MIT` is not among them. The subgraph has 129 nodes and 396
+edges and is not cut, and all 25 facts are either "X is in the category Rust crate" or "X depends on rust". None
+mentions a license, so no ordering of license facts could have changed the answer, and three variants of it
+(registry share in the walk, registry share in the facts, and a rule that preferred packages whose licenses equal
+the licenses of the question) produced the same retrieved crates in the same order. The last one was not merged.
+
+The probable cause is the rule from the retrieval fixes that drops a node with more than 50 links when the
+question names a package: the word "Rust" matches the formula `rust`, which is a package, so `MIT` is dropped. That
+last step was inferred from the seeds and the rule, and was not tested separately. The word is also part of the
+longer phrase "Rust crate", which matched the category.
+
+Even with `MIT` kept, the seeds would be three nodes with many links (`MIT`, `Rust crate`, `Homebrew formula`), taken
+smaller first, so the category facts could use the 25 slots before `MIT`. A change to the seed rule touches every
+question and was not tried. `ms-02` stays a known limit: a generic word in the question matches a package and
+turns off the node that the question is really about.
+
+### Cost
+
+Evaluation runs cost about 0.01 to 0.03 USD each (three runs of `graph-A-spread`). The rebuild of the graph after
+Fix 1 cost about 1.19 USD of extraction, read from the account balance, and not about 0 as expected: the change
+to `graph/ontology.md` most likely changed the key of the extraction cache, so every page was extracted again.
+That cause was not checked. No further change that needs a rebuild was made.
+
+### What is left, updated
+
+- `ms-02`: seed selection (see above), not the hub's walk or facts.
+- `ls-02`: one wrong LICENSED_UNDER edge from a sentence about a part of the app.
+- Three multi-hop questions have a right answer but a page outside the first five sources; `mh-05` joined them
+  for one expected page after Fix 2.
+- `SAME_PROJECT_AS` is safe but creates no link on this data, because the `repository` field is wrong for all
+  crates and for some formulae (`find_repository`).
+- The generic categories (`Homebrew formula`, `F-Droid app`) and the duplicate F-Droid nodes remain limits of the
+  extraction.
