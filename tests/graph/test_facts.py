@@ -68,12 +68,23 @@ def test_merge_keeps_smallest_depth_and_slim_drops_evidence():
 
 def test_edges_of_a_rare_seed_come_before_edges_of_a_hub_seed():
     nodes = [node(1, 'License', 'MIT', 0), node(2, 'License', 'Unlicense', 0)]
-    nodes += [node(10 + i, 'Package', f'app{i}', 1, f'fdroid:app{i}') for i in range(30)]
+    nodes += [node(10 + i, 'Package', f'app{i}', 1, f'fdroid:app{i}') for i in range(60)]
     nodes.append(node(100, 'Package', 'memchr', 1, 'crates:memchr'))
     edges = [
-        edge(i + 1, 'LICENSED_UNDER', 10 + i, 1, f'https://f.test/{i}', 'MIT') for i in range(30)
+        edge(i + 1, 'LICENSED_UNDER', 10 + i, 1, f'https://f.test/{i}', 'MIT') for i in range(60)
     ]
     edges.append(edge(500, 'LICENSED_UNDER', 100, 2, 'https://c.test/memchr', 'Unlicense'))
     facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
     assert facts[0]['id'] == 'edge:500'
     assert len(facts) == 25
+
+def test_ordinary_nodes_keep_the_order_of_their_edge_ids():
+    nodes = [node(1, 'Package', 'serde', 0, 'crates:serde'), node(2, 'Package', 'itoa', 0, 'crates:itoa')]
+    nodes += [node(3, 'License', 'MIT', 1), node(4, 'License', 'Apache-2.0', 1)]
+    edges = [
+        edge(1, 'LICENSED_UNDER', 1, 3, 'https://c.test/serde', 'MIT'),
+        edge(2, 'LICENSED_UNDER', 1, 4, 'https://c.test/serde', 'Apache-2.0'),
+        edge(3, 'LICENSED_UNDER', 2, 3, 'https://c.test/itoa', 'MIT'),
+    ]
+    facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
+    assert [f['id'] for f in facts] == ['edge:1', 'edge:2', 'edge:3']
