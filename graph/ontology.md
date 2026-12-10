@@ -51,7 +51,7 @@ What each edge type can rely on:
 - **DEPENDS_ON** is stored as a field only for Homebrew (256 of 299 formulae). crates.io pages carry no dependency list in the stored fields, and F-Droid apps have none. The edge type stays in the ontology, because the language-model pass can find dependencies in page text, but expect it to be sparse outside Homebrew, and multi-hop dependency questions to work mainly for Homebrew.
 - **HAS_KEYWORD** and **IN_CATEGORY** exist only for crates (108 and 122 pages). Homebrew and F-Droid pages have neither field. The crates `tags` field is keywords and categories merged, so it is not used.
 - **AVAILABLE_ON** comes from the site key, so it holds for every page.
-- **SAME_PROJECT_AS** depends on the same project name appearing on more than one registry. It is derived after resolution, not read from a field.
+- **SAME_PROJECT_AS** depends on the same project name and repository appearing on more than one registry. It is derived after resolution, not read from a field.
 - Only pages with a `name` become Package nodes. Nine pages carry a license but no name, and their 'license' is not a license ('Issue Tracker', 'Website' on F-Droid; a description sentence on Homebrew). They are ignored, not turned into License nodes.
 
 Consequence for the evaluation: listing and license questions can be answered from the graph on all sites, dependency questions mainly on Homebrew.

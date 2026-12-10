@@ -1,5 +1,12 @@
 from scraper.graph import store
-from scraper.graph.normalize import canonical_license, clean, make_key, normalize_name, squeeze
+from scraper.graph.normalize import (
+    canonical_license,
+    clean,
+    make_key,
+    normalize_name,
+    repo_key,
+    squeeze,
+)
 from scraper.graph.store import add_evidence, upsert_edge
 
 
@@ -40,13 +47,19 @@ def resolve_node(conn, node_type: str, name: str, registry: str, source_url: str
 # One edge per pair, always from the lower id to the higher, so it exists once whichever page came first.
 # Evidence is the page being processed, with the package name as its quote.
 def link_same_project(conn, node_id: int, name: str, ctx: dict, chunk_id: int | None = None) -> int:
-    me = conn.execute('SELECT id, key, squeezed FROM kg_node WHERE id = %s', (node_id,)).fetchone()
+    me = conn.execute(
+        'SELECT id, key, squeezed, props FROM kg_node WHERE id = %s', (node_id,)
+    ).fetchone()
+    mine = repo_key(me['props'].get('repository'))
+    if not mine:  # without a repository there is no second signal: a name alone is not enough
+        return 0
     registry = me['key'].split(':', 1)[0]
-    others = conn.execute(
-        "SELECT id FROM kg_node WHERE type = 'Package' AND squeezed = %s AND id <> %s "
+    candidates = conn.execute(
+        "SELECT id, props FROM kg_node WHERE type = 'Package' AND squeezed = %s AND id <> %s "
         'AND NOT starts_with(key, %s)',
         (me['squeezed'], node_id, f'{registry}:'),
     ).fetchall()
+    others = [o for o in candidates if repo_key(o['props'].get('repository')) == mine]
     for other in others:
         low, high = sorted((node_id, other['id']))
         edge_id = upsert_edge(conn, 'SAME_PROJECT_AS', low, high, {})

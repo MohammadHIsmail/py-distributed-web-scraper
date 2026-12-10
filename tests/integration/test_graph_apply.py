@@ -11,8 +11,14 @@ def run(site, url, nodes=(), edges=()):
         return apply_extraction(conn, {'nodes': list(nodes), 'edges': list(edges)}, ctx)
 
 
-def node(kind, name, span=None):
-    return {'type': kind, 'name': name, 'props': {}, 'span': span or name, 'chunk_id': None}
+def node(kind, name, span=None, props=None):
+    return {
+        'type': kind,
+        'name': name,
+        'props': props or {},
+        'span': span or name,
+        'chunk_id': None,
+    }
 
 
 def count(sql, *args):
@@ -87,12 +93,22 @@ def test_a_package_that_depends_on_itself_gets_no_edge():
 
 
 def test_same_project_link_exists_once_and_only_across_registries():
-    a = run('homebrew', 'https://a.test/ripgrep', [node('Package', 'ripgrep')])[
-        ('Package', 'ripgrep')
-    ]
-    b = run('crates', 'https://b.test/ripgrep', [node('Package', 'RipGrep')])[
-        ('Package', 'RipGrep')
-    ]
+    a = run(
+        'homebrew',
+        'https://a.test/ripgrep',
+        [node('Package', 'ripgrep', props={'repository': 'https://github.com/BurntSushi/ripgrep'})],
+    )[('Package', 'ripgrep')]
+    b = run(
+        'crates',
+        'https://b.test/ripgrep',
+        [
+            node(
+                'Package',
+                'RipGrep',
+                props={'repository': 'https://github.com/BurntSushi/ripgrep.git'},
+            )
+        ],
+    )[('Package', 'RipGrep')]
     ctx = {
         'site_key': 'crates',
         'document_id': DOC,
@@ -108,3 +124,42 @@ def test_same_project_link_exists_once_and_only_across_registries():
     assert (
         count('SELECT count(*) AS n FROM kg_evidence WHERE edge_id IS NOT NULL') == 2
     )  # one quote per side
+
+
+def test_same_name_with_different_repositories_is_not_the_same_project():
+    a = run(
+        'crates',
+        'https://b.test/tower',
+        [node('Package', 'tower', props={'repository': 'https://github.com/tower-rs/tower'})],
+    )[('Package', 'tower')]
+    run(
+        'fdroid',
+        'https://f.test/tower',
+        [node('Package', 'tower', props={'repository': 'https://github.com/someone/tower-app'})],
+    )
+    ctx = {
+        'site_key': 'crates',
+        'document_id': DOC,
+        'document_version': 1,
+        'source_url': 'https://b.test/tower',
+    }
+    with pool().connection() as conn:
+        assert link_same_project(conn, a, 'tower', ctx) == 0
+    assert count("SELECT count(*) AS n FROM kg_edge WHERE type = 'SAME_PROJECT_AS'") == 0
+
+
+def test_a_missing_repository_gives_no_link():
+    a = run(
+        'crates',
+        'https://b.test/x',
+        [node('Package', 'x', props={'repository': 'https://github.com/o/x'})],
+    )[('Package', 'x')]
+    run('homebrew', 'https://a.test/x', [node('Package', 'x')])
+    ctx = {
+        'site_key': 'crates',
+        'document_id': DOC,
+        'document_version': 1,
+        'source_url': 'https://b.test/x',
+    }
+    with pool().connection() as conn:
+        assert link_same_project(conn, a, 'x', ctx) == 0
