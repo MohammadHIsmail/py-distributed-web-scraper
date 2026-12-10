@@ -1,6 +1,8 @@
 from collections import Counter
 
 MAX_FACTS = 25
+# An edge's node with more links than this counts as a hub (the same idea as HUB_DEGREE in retrieval.py).
+HUB_EDGES = 50
 
 # How each relation reads in a sentence. The model gets facts as sentences, each with its evidence quote.
 RELATION = {
@@ -48,11 +50,13 @@ def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
         degree[e['src']] += 1
         degree[e['dst']] += 1
 
-    # Nearest first. At the same depth, the edges of a node with few links come before those of a hub,
+    # Nearest first. At the same depth, the edges of hubs come last, and among hubs the smaller one first,
     # so a rare name in the question (Unlicense) is not crowded out by a common one (MIT).
+    # Ordinary nodes keep the order of their edge ids.
     def order(e):
         near = min((e['src'], e['dst']), key=lambda n: (nodes[n]['depth'], degree[n]))
-        return (nodes[near]['depth'], degree[near], e['id'])
+        hub = degree[near] > HUB_EDGES
+        return (nodes[near]['depth'], hub, degree[near] if hub else 0, e['id'])
 
     ranked = sorted(
         (e for e in subgraph['edges'] if e['evidence'] and e['src'] in nodes and e['dst'] in nodes),
