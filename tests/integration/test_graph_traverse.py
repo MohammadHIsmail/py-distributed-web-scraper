@@ -149,3 +149,16 @@ def test_a_long_license_name_in_the_question_finds_its_node():
         store.add_alias(conn, license_id, 'GNU General Public License v3.0 or later')
         question = 'Which apps are released under the GNU General Public License v3.0 or later?'
         assert seeds(conn, question, []) == [license_id]
+
+
+def test_a_cut_hub_keeps_a_share_from_each_registry():
+    with pool().connection() as conn:
+        hub = store.insert_node(conn, 'License', 'mit', 'MIT', 'mit', {})
+        for site, number in (('fdroid', 30), ('crates', 30), ('homebrew', 3)):
+            for i in range(number):
+                pkg = store.insert_node(conn, 'Package', f'{site}:p{i}', f'p{i}', f'p{i}', {})
+                store.upsert_edge(conn, 'LICENSED_UNDER', pkg, hub, {})
+    with pool().connection() as conn:
+        sub = traverse.neighbors(conn, hub, depth=1, limit=12)
+    sites = {n['key'].split(':')[0] for n in sub['nodes'] if n['type'] == 'Package'}
+    assert sites == {'fdroid', 'crates', 'homebrew'}

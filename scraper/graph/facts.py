@@ -1,4 +1,5 @@
 from collections import Counter
+from itertools import groupby
 
 MAX_FACTS = 25
 # An edge's node with more links than this counts as a hub (the same idea as HUB_DEGREE in retrieval.py).
@@ -63,6 +64,30 @@ def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
         (e for e in subgraph['edges'] if e['evidence'] and e['src'] in nodes and e['dst'] in nodes),
         key=order,
     )
+
+    # The registry of the package an edge is about ('' when it has none).
+    def registry(e):
+        for n in (e['src'], e['dst']):
+            if nodes[n]['type'] == 'Package':
+                return nodes[n]['key'].split(':', 1)[0]
+        return ''
+
+    # The facts of one hub (MIT: 430 links) are taken one registry at a time, so 25 facts cover formulae,
+    # crates and apps, not only the registry with the lowest ids. Ordinary nodes keep their order.
+    def spread(group):
+        queues: dict[str, list] = {}
+        for e in group:
+            queues.setdefault(registry(e), []).append(e)
+        out = []
+        while any(queues.values()):
+            out += [q.pop(0) for q in queues.values() if q]
+        return out
+
+    ordered = []
+    for key, group in groupby(ranked, key=lambda e: order(e)[:3]):
+        batch = list(group)
+        ordered += spread(batch) if key[1] else batch
+    ranked = ordered
     facts = []
     for edge in ranked[:limit]:
         kind = edge['props'].get('kind')
