@@ -163,3 +163,56 @@ extraction (`ls-02`), and the rule for links between registries. With 30 questio
 about 3 points, and answers come from a model that can change between runs, so a difference of one or two
 questions is within the normal spread. The cost is 1.50 USD of extraction for a small corpus, which is
 one-time per page version, and answers that are 8% slower on average (listings are about 80% slower).
+
+## After the LINKS_TO edges (P2-32)
+
+The crawl's `links` table says which page links to which. Where both ends are package pages, that is a fact
+with exact evidence (the link text on the source page), so now it turns each such pair into a `LINKS_TO` edge
+with no model call (`scraper/graph/link_edges.py`). The evaluation was run again on the same 30 questions, with
+the same judge and profile, under the label `graph-A-links` (files `graph-A-links.json`, `links-comparison.md`
+and `links-questions.md` in `eval/results/`). The graph went from 4,825 to 4,859 edges.
+
+### What was added
+
+34 edges: 32 between Homebrew formulae and 2 between F-Droid apps, none from crates.io and none between two
+registries. Of the 68,035 stored links only 5,412 reach a stored page; the rest point to listing pages, to other
+websites or to pages that were not crawled. The Homebrew pairs are dependency pairs (`abcl` to `ant`, `armadillo`
+to `arpack`, `ascii` to `asciidoctor`), sibling versions (`ansible`, `ansible@10`, `ansible@12`, `ansible@13`)
+and related packages (`apache-arrow`, `apache-arrow-glib`, `arp-scan`, `arp-scan-rs`). At least the dependency
+pairs behind the multi-hop questions repeat a `DEPENDS_ON` edge that the graph already had.
+
+### Result
+
+| Measure | graph-A (P2-31) | graph-A-links |
+| --- | --- | --- |
+| Recall@5, all answerable | 85% | 85% |
+| Coverage@5, all answerable | 81% | 81% |
+| Correct answers | 92% (24 of 26) | 96% (25 of 26) |
+| Partial | 4% | 0% |
+| Wrongly refused | 4% (`ms-02`) | 4% (`ms-02`) |
+| Unanswerable refused correctly | 100% | 100% |
+
+The edges changed nothing measurable:
+
+- **The one better answer is not from the edges.** `ls-02` went from partial to correct. Its retrieved pages are
+  the same, in the same order, and none of the new edges touches an app under the Mozilla Public License 2.0.
+  The model left Torrent Player out of its answer this time. That is the normal variation of a model answer.
+- **The sources are the same for 29 of 30 questions.** The six multi-hop questions that have a new edge between
+  their two packages (`mh-01`, `mh-03`, `mh-04`, `mh-06`, `mh-07`, `mh-08`) keep the same ranks, so `mh-07` and
+  `mh-08` still miss the top five for a reason that has nothing to do with these edges.
+- **No answer cites a `LINKS_TO` edge.** The new edges have the ids 24508 to 24541; the highest edge cited in
+  either run has the id 6680.
+- **The edges do take room.** For `un-01` ("how many times was the abcl formula installed in the last 7 days",
+  refused correctly in both runs) three F-Droid pages left the list of sources, because the new fact about
+  `abcl` took one of the 25 slots the answer step receives. This is the effect to watch on a larger graph: every
+  new edge type competes for the same 25 facts.
+
+### What it means
+
+On this data the edges add nothing: the 30 questions do not ask about links, and the links that exist repeat what
+`DEPENDS_ON` already says. The step is cheap, with no extraction cost and about 0.01 to 0.03 USD for the
+evaluation run, and it leaves the answers as they were. For a site where packages link to each other
+more than they declare dependencies (related packages, reverse dependencies, "see also"), the edges could
+connect pages that the graph has no other path between. That is an expectation, not a result: it was not tested
+here, because no site in this crawl has such links.
+
