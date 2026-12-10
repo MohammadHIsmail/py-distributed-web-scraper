@@ -92,3 +92,15 @@ def test_ordinary_nodes_keep_the_order_of_their_edge_ids():
     ]
     facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
     assert [f['id'] for f in facts] == ['edge:1', 'edge:2', 'edge:3']
+
+
+def test_a_links_to_edge_reads_links_to():
+    sub = {
+        'nodes': [
+            node(1, 'Package', 'wget', 0, 'homebrew:wget'),
+            node(2, 'Package', 'openssl', 1, 'homebrew:openssl'),
+        ],
+        'edges': [edge(20, 'LINKS_TO', 1, 2, 'https://b.test/wget', 'openssl')],
+        'truncated': False,
+    }
+    assert fact_sources(sub)[0]['text'].startswith('wget (homebrew) links to openssl (homebrew).')

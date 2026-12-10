@@ -12,6 +12,7 @@ RELATION = {
     'IN_CATEGORY': 'is in the category',
     'AVAILABLE_ON': 'is available on',
     'SAME_PROJECT_AS': 'is the same project as',
+    'LINKS_TO': 'links to',
 }
 
 
