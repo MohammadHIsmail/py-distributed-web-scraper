@@ -1,3 +1,5 @@
+from collections import Counter
+
 MAX_FACTS = 25
 
 # How each relation reads in a sentence. The model gets facts as sentences, each with its evidence quote.
@@ -41,9 +43,20 @@ def merge_subgraphs(parts: list[dict]) -> dict:
 # An edge with no evidence is never shown (it cannot be cited).
 def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
     nodes = {n['id']: n for n in subgraph['nodes']}
+    degree: Counter = Counter()
+    for e in subgraph['edges']:
+        degree[e['src']] += 1
+        degree[e['dst']] += 1
+
+    # Nearest first. At the same depth, the edges of a node with few links come before those of a hub,
+    # so a rare name in the question (Unlicense) is not crowded out by a common one (MIT).
+    def order(e):
+        near = min((e['src'], e['dst']), key=lambda n: (nodes[n]['depth'], degree[n]))
+        return (nodes[near]['depth'], degree[near], e['id'])
+
     ranked = sorted(
         (e for e in subgraph['edges'] if e['evidence'] and e['src'] in nodes and e['dst'] in nodes),
-        key=lambda e: (min(nodes[e['src']]['depth'], nodes[e['dst']]['depth']), e['id']),
+        key=order,
     )
     facts = []
     for edge in ranked[:limit]:

@@ -64,3 +64,16 @@ def test_merge_keeps_smallest_depth_and_slim_drops_evidence():
         and merged['truncated'] is True
     )
     assert 'evidence' not in slim(merged)['edges'][0] and 'key' not in slim(merged)['nodes'][0]
+
+
+def test_edges_of_a_rare_seed_come_before_edges_of_a_hub_seed():
+    nodes = [node(1, 'License', 'MIT', 0), node(2, 'License', 'Unlicense', 0)]
+    nodes += [node(10 + i, 'Package', f'app{i}', 1, f'fdroid:app{i}') for i in range(30)]
+    nodes.append(node(100, 'Package', 'memchr', 1, 'crates:memchr'))
+    edges = [
+        edge(i + 1, 'LICENSED_UNDER', 10 + i, 1, f'https://f.test/{i}', 'MIT') for i in range(30)
+    ]
+    edges.append(edge(500, 'LICENSED_UNDER', 100, 2, 'https://c.test/memchr', 'Unlicense'))
+    facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
+    assert facts[0]['id'] == 'edge:500'
+    assert len(facts) == 25
