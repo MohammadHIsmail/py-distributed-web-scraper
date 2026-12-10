@@ -78,8 +78,12 @@ def test_edges_of_a_rare_seed_come_before_edges_of_a_hub_seed():
     assert facts[0]['id'] == 'edge:500'
     assert len(facts) == 25
 
+
 def test_ordinary_nodes_keep_the_order_of_their_edge_ids():
-    nodes = [node(1, 'Package', 'serde', 0, 'crates:serde'), node(2, 'Package', 'itoa', 0, 'crates:itoa')]
+    nodes = [
+        node(1, 'Package', 'serde', 0, 'crates:serde'),
+        node(2, 'Package', 'itoa', 0, 'crates:itoa'),
+    ]
     nodes += [node(3, 'License', 'MIT', 1), node(4, 'License', 'Apache-2.0', 1)]
     edges = [
         edge(1, 'LICENSED_UNDER', 1, 3, 'https://c.test/serde', 'MIT'),
