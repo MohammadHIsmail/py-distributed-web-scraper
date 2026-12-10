@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 # Identifiers that mean the same license. The key is the normalized text, the value the name that is kept.
 LICENSE_ALIASES = {
@@ -106,3 +107,18 @@ def squeeze(text: str, fold_plural: bool = True) -> str:
     if fold_plural and len(squeezed) > 3 and squeezed.endswith('s'):
         return squeezed[:-1]
     return squeezed
+
+
+# 'https://www.GitHub.com/tower-rs/tower.git/' and 'http://github.com/tower-rs/tower/issues' name one repository:
+# host plus the first two path segments. A bare host or a single segment is not a repository.
+def repo_key(url: str | None) -> str | None:
+    if not url:
+        return None
+    parts = urlsplit(url.strip())
+    host = parts.netloc.lower().removeprefix('www.')
+    segments = [s for s in parts.path.lower().removesuffix('/').split('/') if s]
+    if segments:
+        segments[-1] = segments[-1].removesuffix('.git')
+    if not host or len(segments) < 2:
+        return None
+    return f'{host}/{segments[0]}/{segments[1]}'

@@ -51,7 +51,9 @@ def facts_from_fields(site_key: str, fields: dict, chunks: list[dict], url: str 
             }
         )
 
-    package_props = {k: fields[k] for k in ('description', 'homepage') if fields.get(k)}
+    package_props = {
+        k: fields[k] for k in ('description', 'homepage', 'repository') if fields.get(k)
+    }
     node('Package', name, name, package_props)
     node('Registry', site_key, site_key)
     edge('AVAILABLE_ON', site_key, name)
