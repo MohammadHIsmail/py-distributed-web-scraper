@@ -5,6 +5,7 @@ from psycopg.types.json import Jsonb
 from scraper.common.config import get_settings
 from scraper.common.db import pool
 from scraper.crawler.celery_app import app
+from scraper.graph.evidence_chunks import chunks_behind
 from scraper.graph.facts import fact_sources, fact_view, slim, source_urls
 from scraper.graph.retrieval import GRAPH_DEPTH, subgraph_for
 from scraper.rag import requests as qa
@@ -84,10 +85,11 @@ def handle(request_id: str) -> None:
             subgraph = subgraph_for(
                 conn, req['question'], chunks, depth=options.get('depth') or GRAPH_DEPTH
             )
-        material = [
-            *fact_sources(subgraph),
-            *chunks,
-        ]  # facts first: they are the shortest path to the answer
+            facts = fact_sources(subgraph)
+            # the chunks the facts' quotes were found in, after the ones the question already retrieved
+            behind = chunks_behind(conn, facts, {c['id'] for c in chunks}, s.graph_evidence_chunks)
+        # facts first: they are the shortest path to the answer
+        material = [*facts, *chunks, *behind]
     sources = [
         fact_view(i, m) if m.get('kind') == 'fact' else source_view(i, m)
         for i, m in enumerate(material, 1)
