@@ -80,14 +80,16 @@ Why pgvector and not a separate vector database: `docs/phase2/vector-store.md`.
 
 ### Evaluation
 
-`python -m scraper.evaluation.run --label graph-A --mode graph --profile A` asks the 30 questions in `eval/questions.json` through the API and writes `eval/results/graph-A.json`. `python -m scraper.evaluation.compare` and `python -m scraper.evaluation.diff` compare runs, and `python -m scraper.evaluation.handcheck` makes the sheet for the hand check of the judge. Results: `eval/results/`, summary in `docs/phase2/graphrag-comparison.md`.
+These commands run on the host, from the repository root, in a Python 3.12 environment with the project installed (`pip install -e ".[dev]"`); the containers do not have `eval/`. `python -m scraper.evaluation.run --label graph-A --mode graph --profile A` asks the 30 questions in `eval/questions.json` through the API and writes `eval/results/graph-A.json`. `python -m scraper.evaluation.compare` and `python -m scraper.evaluation.diff` compare runs, and `python -m scraper.evaluation.handcheck` makes the sheet for the hand check of the judge. Results: `eval/results/`, summary in `docs/phase2/graphrag-comparison.md`.
 
 ### Run the demo from a database dump
 
-The crawled data, the vectors and the graph are in a database dump that is handed in with the submission (it is not in the repository). With the dump in `data/demo.dump`:
+The crawled data, the vectors and the graph are in a database dump that is handed in with the submission (it is not in the repository). You need Docker with Compose v2 and, for the check in step 2, Python 3.12 with the project installed (`pip install -e ".[dev]"`). The two scripts are PowerShell scripts (Windows PowerShell 5.1 or `pwsh`); steps for another shell are below. With the dump in `data/demo.dump`:
 
-1. `.\scripts\demo_restore.ps1 -Dump data\demo.dump` creates `.env` from `.env.demo` on the first run. Replace every `<...>` value (your own accounts and OpenAI key) and run it again. It restores the database and starts the stack.
-2. `python scripts/demo_check.py` (with `VIEWER_EMAIL`, `VIEWER_PASSWORD` and `API_URL` set) asks the questions in `eval/demo_questions.txt` in both modes and checks that every claim is cited. It makes a few model calls (a few cents).
+1. `.\scripts\demo_restore.ps1 -Dump data\demo.dump` creates `.env` from `.env.demo` on the first run (use `.env.demo` here, not `.env.example`). Replace every `<...>` value: your own admin and viewer accounts (use e-mail addresses other than `admin@example.com` and `viewer@example.com`, because the restored database keeps the accounts of the machine that made the dump) and your OpenAI key. Also replace the `change-me` passwords and `JWT_SECRET` if the machine is reachable by others. Run the script again; it restores the database and starts the stack.
+2. `python scripts/demo_check.py`, run from the repository root, reads the viewer account from `.env` (`API_URL` defaults to `http://localhost:8080/api`) and asks the questions in `eval/demo_questions.txt` in both modes and checks that every claim is cited. It makes a few model calls (a few cents).
 3. Open http://localhost:8080/ask and http://localhost:8080/graph.
 
 `scripts/demo_dump.ps1` makes the dump from a running system.
+
+Without PowerShell, do what `demo_restore.ps1` does by hand: create `.env` from `.env.demo` and fill it, `docker compose up -d postgres redis rabbitmq`, `docker compose cp data/demo.dump postgres:/tmp/demo.dump`, `docker compose exec -T postgres pg_restore -U scraper -d scraper --clean --if-exists --no-owner /tmp/demo.dump` (warnings are normal on an empty database), then `docker compose up -d --build`.
