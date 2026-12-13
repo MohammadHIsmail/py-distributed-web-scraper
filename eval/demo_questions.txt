@@ -1,0 +1,5 @@
+What license does the Homebrew formula for a2ps use?
+Do the Homebrew formula act and the crate darling use the same license?
+List the crates in the crawled pages that are licensed as Unlicense OR MIT.
+What license does ant, which the abcl formula lists as a build dependency, use?
+How many times was the abcl formula installed in the last 7 days?

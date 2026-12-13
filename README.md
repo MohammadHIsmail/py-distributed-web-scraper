@@ -1,4 +1,4 @@
-# Distributed Web Scraper (Phase 1)
+# Distributed Web Scraper (Phases 1 and 2)
 
 A distributed crawler: a React UI and FastAPI API on top of RabbitMQ/Celery workers, PostgreSQL and Redis. It crawls three sites: Homebrew (static HTML), crates.io (JavaScript, rendered with Playwright) and F-Droid (500+ paginated pages).
 
@@ -55,9 +55,9 @@ Summary: robots.txt is honored, a descriptive User-Agent with contact is sent, r
 
 ## Phase 2: RAG and GraphRAG
 
-**Track: 1 (GraphRAG).** Declared on <date of this PR>.
+**Track: 1 (GraphRAG).** Declared on 7 December 2026.
 
-Phase 2 is switched on with `RAG_ENABLED=true` and `GRAPH_ENABLED=true`. See `docs/phase2/decisions.md`.
+Phase 2 adds cited answers over the crawled pages (RAG) and a knowledge graph with evidence (GraphRAG). It is switched on with `RAG_ENABLED=true` and `GRAPH_ENABLED=true`; with both off the crawler, API and UI behave as in Phase 1, except that the cleaner always adds rule-based derived package fields (name, license, keywords, categories, dependencies, repository) to each page. The documents are in `docs/phase2/`: start with `architecture.md`, then `decisions.md` and `graphrag-comparison.md`.
 
 ### How to run Part A (RAG)
 
@@ -67,3 +67,27 @@ Phase 2 is switched on with `RAG_ENABLED=true` and `GRAPH_ENABLED=true`. See `do
 4. Open http://localhost:8080/ask and ask a question. Each claim links to the page and the quote that supports it.
 
 Why pgvector and not a separate vector database: `docs/phase2/vector-store.md`.
+
+### How to run Part C (GraphRAG)
+
+1. In `.env` set `GRAPH_ENABLED=true` next to `RAG_ENABLED=true`, then start the extractor: `docker compose up -d --build extractor qa-worker api worker`.
+2. Build the graph for the pages that are already indexed: `docker compose run --rm --no-deps worker python -m scraper.graph.backfill`. This calls the extraction model for every passage that is not in the cache, so it costs money (about 1 USD for the 922 pages of this project: the last full rebuild cost 1.08 USD). Run it only when you mean to.
+3. Add the links between package pages: `docker compose run --rm --no-deps worker python -m scraper.graph.link_edges`.
+4. After an upgrade that changed the extraction prompt (strength scores), run step 2 again: every passage is asked again, so it costs about as much as the first build. Then merge look-alike keywords, categories and licenses: `docker compose run --rm --no-deps worker python -m scraper.graph.lookalikes` shows the estimate, add `--yes` to run it.
+5. Optional: embed the node cards so a question can reach nodes by meaning. It matters only if you set `GRAPH_VECTOR_SEEDS` above 0; the default is 0, because 3 scored lower in the evaluation. `docker compose run --rm --no-deps worker python -m scraper.graph.embed_nodes` shows the estimate, add `--yes` to run it. Run it again after new pages are extracted.
+6. Optional, for broad questions: `docker compose run --rm --no-deps worker python -m scraper.graph.build_communities` shows the number of communities and the estimated cost; add `--yes` to write the reports, then set `GLOBAL_SEARCH_ENABLED=true` and restart `qa-worker`. See `docs/phase2/handbook-alignment.md`.
+7. Open http://localhost:8080/ask and choose GraphRAG, or http://localhost:8080/graph to see nodes, edges and the quote behind each edge.
+
+### Evaluation
+
+`python -m scraper.evaluation.run --label graph-A --mode graph --profile A` asks the 30 questions in `eval/questions.json` through the API and writes `eval/results/graph-A.json`. `python -m scraper.evaluation.compare` and `python -m scraper.evaluation.diff` compare runs, and `python -m scraper.evaluation.handcheck` makes the sheet for the hand check of the judge. Results: `eval/results/`, summary in `docs/phase2/graphrag-comparison.md`.
+
+### Run the demo from a database dump
+
+The crawled data, the vectors and the graph are in a database dump that is handed in with the submission (it is not in the repository). With the dump in `data/demo.dump`:
+
+1. `.\scripts\demo_restore.ps1 -Dump data\demo.dump` creates `.env` from `.env.demo` on the first run. Replace every `<...>` value (your own accounts and OpenAI key) and run it again. It restores the database and starts the stack.
+2. `python scripts/demo_check.py` (with `VIEWER_EMAIL`, `VIEWER_PASSWORD` and `API_URL` set) asks the questions in `eval/demo_questions.txt` in both modes and checks that every claim is cited. It makes a few model calls (a few cents).
+3. Open http://localhost:8080/ask and http://localhost:8080/graph.
+
+`scripts/demo_dump.ps1` makes the dump from a running system.
