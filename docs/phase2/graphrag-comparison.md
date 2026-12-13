@@ -286,9 +286,14 @@ turns off the node that the question is really about.
 ### Cost
 
 Evaluation runs cost about 0.01 to 0.03 USD each (three runs of `graph-A-spread`). The rebuild of the graph after
-Fix 1 cost about 1.19 USD of extraction, read from the account balance, and not about 0 as expected: the change
-to `graph/ontology.md` most likely changed the key of the extraction cache, so every page was extracted again.
-That cause was not checked. No further change that needs a rebuild was made.
+Fix 1 cost about 1.19 USD of extraction, read from the account balance, and not about 0 as expected. The extraction
+cache is keyed by the model, the system prompt (with the ontology as the model sees it) and the passage. The prompt
+files did not change after 8 December, but the ontology list inside the prompt is built from `graph/ontology.yml`,
+and PR #87 added `LINKS_TO` there (three lines). This is the most likely cause; it was found by reading the code and not by a run. `LINKS_TO` was not in the set of relations hidden from the model (`CODE_ONLY` in
+`scraper/graph/reply.py`), so every prompt gained a line, every cache key changed and every page was extracted again.
+The same gap let the model return `LINKS_TO` edges. `LINKS_TO` was added to `CODE_ONLY` in PR #92, which changes the
+prompt once anyway (strength), so that one rebuild also removes the line. No further change that needs a
+rebuild was made.
 
 ### What is left, updated
 
