@@ -21,6 +21,9 @@
   F-Droid app are different projects, and so are the Homebrew formula `ares` and the F-Droid app `Ares`. Both
   edges were deleted from the graph, which is why the edge count above has no SAME_PROJECT_AS. A name alone is
   not enough to say two packages are the same project (see "What is left").
+- These Setup figures describe the graph before the P2-32b rebuild. After it the graph has 2,194 nodes and
+  21,648 evidence rows, and 35 merges (19 by the exact key, 14 by the loose rule, 2 by the model); see
+  "After P2-32a to P2-32c".
 
 ## Results by category
 
@@ -162,7 +165,8 @@ The weak points are a question that names only a very connected node (`ms-02`), 
 extraction (`ls-02`), and the rule for links between registries. With 30 questions, one question is worth
 about 3 points, and answers come from a model that can change between runs, so a difference of one or two
 questions is within the normal spread. The cost is 1.50 USD of extraction for a small corpus, which is
-one-time per page version, and answers that are 8% slower on average (listings are about 80% slower).
+one-time per page version, and answers that are 8% slower on average (listings are about 80% slower). The sections after "After the LINKS_TO edges" record later runs; the figures
+in this section are those of the first comparison.
 
 ## After the LINKS_TO edges
 
@@ -293,12 +297,53 @@ and PR #87 added `LINKS_TO` there (three lines). This is the most likely cause; 
 `scraper/graph/reply.py`), so every prompt gained a line, every cache key changed and every page was extracted again.
 The same gap let the model return `LINKS_TO` edges. `LINKS_TO` was added to `CODE_ONLY` in PR #92, which changes the
 prompt once anyway (strength), so that one rebuild also removes the line. No further change that needs a
-rebuild was made.
+rebuild was made. The full backfill after P2-32b cost 1.08 USD (3,855 extraction calls, 2.615 to 3.698 USD in
+`model_usage`), after a trial on 15 pages that cost 0.015 USD.
+
+## After P2-32a to P2-32c
+
+Each step below was measured on the same 30 questions, with the same judge and profile.
+
+### Strength and model matching (P2-32b)
+
+Each extracted relation now carries a strength from 1 to 10 for how clearly the page states it, and look-alike
+names are matched by the model as a last step. The graph was rebuilt once (see "Cost" above), and the evaluation
+was run again under the label `graph-A-strength`.
+
+| Measure | graph-A-spread | graph-A-strength |
+| --- | --- | --- |
+| Recall@5, all answerable | 85% | 85% |
+| Coverage@5, all answerable | 79% | 79% |
+| Correct answers | 96% (25 of 26) | 96% (25 of 26) |
+| Unanswerable refused correctly | 100% | 100% |
+
+The strength is stored for 4,256 of 21,648 evidence rows (20%). Of those, 3,732 are 10, 251 are 9, 198 are 8,
+56 are 7, 13 are 6 and 6 are 5. The low scores are mostly dependency table rows (`pkgconf | 3.0.11 | ...`),
+"Uses from macOS" lines and category lines, which state a relation less clearly than a sentence does. The same
+statement did not always get the same score (`Kind: Homebrew formula` got 7 and 9, `License: MIT OR Apache-2.0`
+got 9 and 10), so the number is a weak hint. The score is only added to the fact text ("The model rated how
+clearly the page states this N/10"); nothing ranks or filters by it. That is why Recall@5 and Coverage@5 did not
+change although the answer text differs from the earlier run. The other 80% of the evidence rows have no strength.
+
+Model matching made 2 merges out of 14 look-alike groups in one call (0.0003 USD): `automata` into `automaton`
+and `Homebrew Formulae` into `Homebrew formula`. Every merge made by each rule was checked by hand (the sheets are
+kept in `data/` and are not committed):
+
+| Rule | Merges | Correct | Wrong |
+| --- | --- | --- | --- |
+| exact key | 19 | 19 | 0 |
+| loose | 14 | 13 | 1 |
+| model | 2 | 2 | 0 |
+
+The one wrong merge is the loose rule joining the F-Droid app `baresip+` to `baresip`. `baresip+`
+(`com.tutpro.baresip.plus`) is a separate app built on baresip; this was judged from the package id and was not
+checked on the page. Only 2 merges were made by the model, so that rule is barely tested. The rule for switching
+a merge rule off is more than 2 wrong in a sample of 20.
 
 ### Vector seeds
 
 Node cards are embedded (2,191 of 2,194 nodes) and the question can use the closest nodes as extra
-starting points for the graph walk (`GRAPH_VECTOR_SEEDS`). I measured it on the same 30 questions
+starting points for the graph walk (`GRAPH_VECTOR_SEEDS`). It was measured on the same 30 questions
 with the same graph, once with the setting at 0 and once at 3.
 
 | Run | Recall@5 | Coverage@5 | Correct | Refused correctly |
@@ -311,7 +356,7 @@ between runs. Only one category moved: single_fact fell from 100% to 80% on both
 Coverage@5. The other categories, the number of correct answers and the refusals of unanswerable
 questions are identical in the two runs.
 
-The cause is name similarity. For two questions about the `clap_derive` crate (sf-06 and sf-07), the
+The cause is name similarity. For two questions about the `clap_derive` crate (`sf-06` and `sf-07`), the
 vector search added look-alike crates (`serde_derive`, `clap_builder`), and they pushed the
 `clap_derive` page out of the top five. Both answers stayed correct, because the graph facts already
 held the answer, so the loss is in which pages are listed, not in what the answer says. Other
@@ -327,10 +372,10 @@ name a package, and the evaluation questions all name one, so that case was not 
 holds for questions that name their package, and no more than that. The sample is also small: the
 drop is two questions out of ten.
 
-A note on the judge: correctness is graded by a model, and it can be generous. In ms-03 the
-question asks for licences written "Apache-2.0 OR MIT, in that order". The `graph-A-novec` answer
-says the crate `bitflags` has that licence, although the same run lists it as "MIT OR Apache-2.0"
-for ms-01, and the judge still marked it correct. The 96% is therefore an upper estimate. Treat
+A note on the judge: correctness is graded by a model, and it can be generous. In `ms-03` the
+question asks for licenses written "Apache-2.0 OR MIT, in that order". The `graph-A-novec` answer
+says the crate `bitflags` has that license, although the same run lists it as "MIT OR Apache-2.0"
+for `ms-01`, and the judge still marked it correct. The 96% is therefore an upper estimate. Treat
 the retrieval numbers, which are counted from the pages listed, as the more reliable comparison.
 
 ### What is left, updated
@@ -343,3 +388,8 @@ the retrieval numbers, which are counted from the pages listed, as the more reli
   crates and for some formulae (`find_repository`).
 - The generic categories (`Homebrew formula`, `F-Droid app`) and the duplicate F-Droid nodes remain limits of the
   extraction.
+- Vector seeds are off because they lowered Recall@5 for two single-fact questions. The case for them
+  (questions that name no package) was not tested.
+- The judge is a model and can be generous, and the sample is 30 questions, so one question is worth about
+  3 points.
+- The loose rule merged `baresip+` into `baresip`, which are different apps.
