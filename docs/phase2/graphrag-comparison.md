@@ -164,7 +164,7 @@ about 3 points, and answers come from a model that can change between runs, so a
 questions is within the normal spread. The cost is 1.50 USD of extraction for a small corpus, which is
 one-time per page version, and answers that are 8% slower on average (listings are about 80% slower).
 
-## After the LINKS_TO edges (P2-32)
+## After the LINKS_TO edges
 
 The crawl's `links` table says which page links to which. Where both ends are package pages, that is a fact
 with exact evidence (the link text on the source page), so now it turns each such pair into a `LINKS_TO` edge
@@ -183,7 +183,7 @@ pairs behind the multi-hop questions repeat a `DEPENDS_ON` edge that the graph a
 
 ### Result
 
-| Measure | graph-A (P2-31) | graph-A-links |
+| Measure | graph-A | graph-A-links |
 | --- | --- | --- |
 | Recall@5, all answerable | 85% | 85% |
 | Coverage@5, all answerable | 81% | 81% |
@@ -294,6 +294,44 @@ and PR #87 added `LINKS_TO` there (three lines). This is the most likely cause; 
 The same gap let the model return `LINKS_TO` edges. `LINKS_TO` was added to `CODE_ONLY` in PR #92, which changes the
 prompt once anyway (strength), so that one rebuild also removes the line. No further change that needs a
 rebuild was made.
+
+### Vector seeds
+
+Node cards are embedded (2,191 of 2,194 nodes) and the question can use the closest nodes as extra
+starting points for the graph walk (`GRAPH_VECTOR_SEEDS`). I measured it on the same 30 questions
+with the same graph, once with the setting at 0 and once at 3.
+
+| Run | Recall@5 | Coverage@5 | Correct | Refused correctly |
+| --- | --- | --- | --- | --- |
+| `graph-A-novec` (0 seeds) | 85% | 79% | 96% | 100% |
+| `graph-A-vec` (3 seeds) | 77% | 71% | 96% | 100% |
+
+`graph-A-novec` matches the earlier `graph-A-strength` run exactly, so the graph itself did not change
+between runs. Only one category moved: single_fact fell from 100% to 80% on both Recall@5 and
+Coverage@5. The other categories, the number of correct answers and the refusals of unanswerable
+questions are identical in the two runs.
+
+The cause is name similarity. For two questions about the `clap_derive` crate (sf-06 and sf-07), the
+vector search added look-alike crates (`serde_derive`, `clap_builder`), and they pushed the
+`clap_derive` page out of the top five. Both answers stayed correct, because the graph facts already
+held the answer, so the loss is in which pages are listed, not in what the answer says. Other
+questions showed smaller versions of the same effect: extra formulas with similar names
+(`abnfgen`, `afflib`, `argp-standalone`) took slots in several top-five lists without dropping any
+expected page.
+
+Decision: vector seeds are off by default (`GRAPH_VECTOR_SEEDS=0`) because they scored lower. The
+code, the embeddings and the index stay in place, so the setting can be turned back on.
+
+What this does not show: the main reason to keep vector seeds is to help questions that do not
+name a package, and the evaluation questions all name one, so that case was not tested. The result
+holds for questions that name their package, and no more than that. The sample is also small: the
+drop is two questions out of ten.
+
+A note on the judge: correctness is graded by a model, and it can be generous. In ms-03 the
+question asks for licences written "Apache-2.0 OR MIT, in that order". The `graph-A-novec` answer
+says the crate `bitflags` has that licence, although the same run lists it as "MIT OR Apache-2.0"
+for ms-01, and the judge still marked it correct. The 96% is therefore an upper estimate. Treat
+the retrieval numbers, which are counted from the pages listed, as the more reliable comparison.
 
 ### What is left, updated
 
