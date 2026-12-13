@@ -28,6 +28,8 @@ EXPECTED = {
     'kg_merge_log',
     'kg_rejected',
     'extraction_cache',
+    'kg_community',
+    'kg_community_member',
 }
 
 

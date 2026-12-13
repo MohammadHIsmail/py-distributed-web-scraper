@@ -16,7 +16,7 @@ from .helpers import fetched, page_html
 # Every table the tests write to; TRUNCATE ... CASCADE empties them together.
 TABLES = (
     'embedding_cache, model_usage, model_dead_letters, '
-    'kg_evidence, kg_edge, kg_alias, kg_merge_log, kg_rejected, kg_node, extraction_cache, chunks, '
+    'kg_community_member, kg_community, kg_evidence, kg_edge, kg_alias, kg_merge_log, kg_rejected, kg_node, extraction_cache, chunks, '
     'links, content_blocks, document_versions, fetches, documents, pages, dead_letter_jobs, '
     'validation_rejections, crawl_urls, crawls, sites, users'
 )
