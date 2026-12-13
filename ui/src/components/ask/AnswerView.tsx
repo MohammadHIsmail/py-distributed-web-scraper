@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { AnySource, AskDone, FactSource } from '../../api/types'
+import type { AnySource, AskDone, FactSource, ReportSource } from '../../api/types'
 import GraphView from '../graph/GraphView'
 import { ROUTES } from '../../constants/routes'
 
@@ -8,6 +8,7 @@ const numbersOf = (claim: AskDone['claims'][number]) =>
   [...new Set(claim.citations.map((c) => c.number))].sort((a, b) => a - b)
 
 const isFact = (s: AnySource): s is FactSource => 'kind' in s && s.kind === 'fact'
+const isReport = (s: AnySource): s is ReportSource => 'kind' in s && s.kind === 'report'
 
 function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] }) {
   return (
@@ -20,6 +21,11 @@ function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] })
         <div className='meta-line'>
           <span className='badge'>graph fact</span>
           {source.strength != null && <span>confidence {source.strength}/10</span>}
+          <span>{source.text}</span>
+        </div>
+      ) : isReport(source) ? (
+        <div className='meta-line'>
+          <span className='badge'>community report</span>
           <span>{source.text}</span>
         </div>
       ) : (

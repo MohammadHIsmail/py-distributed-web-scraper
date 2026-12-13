@@ -61,4 +61,38 @@ describe('Ask page in GraphRAG mode', () => {
     expect(screen.getByText('graph fact')).toBeInTheDocument()
     expect(screen.getByText('graph drawing')).toBeInTheDocument()
   })
+  it('shows a community report point as a source with its own badge', async () => {
+    const report = {
+      number: 1,
+      kind: 'report',
+      community_id: 7,
+      title: 'Networking tools',
+      url: 'https://x.test/wget',
+      urls: ['https://x.test/wget'],
+      text: 'Networking tools (12 nodes): curl and wget fetch files',
+    }
+    server.use(
+      http.post(url('/ask'), () =>
+        HttpResponse.json({
+          ...done,
+          scope: 'global',
+          sources: [report],
+          claims: [
+            {
+              text: 'curl and wget fetch files.',
+              citations: [{ number: 1, url: report.url, snippet: 'curl and wget fetch files' }],
+            },
+          ],
+        }),
+      ),
+    )
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [])
+    renderApp('/ask')
+    const user = userEvent.setup()
+    await user.selectOptions(await screen.findByLabelText('Mode'), 'graph')
+    await user.type(screen.getByLabelText('Question'), 'what are the main kinds of tools?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(await screen.findByText('community report')).toBeInTheDocument()
+  })
 })
