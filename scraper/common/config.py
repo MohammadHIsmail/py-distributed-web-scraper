@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     # ---- Phase 2: graph ----
     graph_max_depth: int = 3
     graph_max_nodes: int = 200
+    # chunks behind the facts that are sent with them; 0 = facts only
+    graph_evidence_chunks: int = 4
 
 
 @lru_cache

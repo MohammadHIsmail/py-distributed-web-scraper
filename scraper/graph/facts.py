@@ -103,6 +103,10 @@ def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
                 'edge_id': edge['id'],
                 'url': proof['url'],
                 'urls': list(dict.fromkeys(e['url'] for e in edge['evidence'])),
+                # the chunks the evidence was found in, so the chunks behind a fact can be sent with it
+                'chunk_ids': list(
+                    dict.fromkeys(e['chunk_id'] for e in edge['evidence'] if e.get('chunk_id'))
+                ),
                 'text': f'{sentence} Evidence on the page: "{proof["span"]}"',
             }
         )
@@ -125,7 +129,7 @@ def fact_view(number: int, fact: dict) -> dict:
 def source_urls(material: list[dict]) -> list[str]:
     urls: list[str] = []
     for item in material:
-        urls.extend(item['urls'] if item.get('kind') == 'fact' else [item['url']])
+        urls.extend(item['urls'] if item.get('kind') in ('fact', 'report') else [item['url']])
     return list(dict.fromkeys(urls))
 
 
