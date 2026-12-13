@@ -2,6 +2,7 @@ import re
 
 from scraper.graph import traverse
 from scraper.graph.facts import merge_subgraphs
+from scraper.rag.cache import to_literal
 
 GRAPH_DEPTH = 2
 MAX_SEEDS = 6
@@ -42,6 +43,15 @@ WHERE n.type <> 'Registry'
 ORDER BY (n.type = 'Package') DESC, degree DESC, n.id
 LIMIT %(limit)s
 """
+# The nodes whose card is closest in meaning to the question (Session 18, local search: the starting nodes).
+NEAREST = """
+SELECT n.id, n.type,
+       (SELECT count(*) FROM kg_edge e WHERE e.src_id = n.id OR e.dst_id = n.id) AS degree
+FROM kg_node n
+WHERE n.embedding IS NOT NULL AND n.type <> 'Registry'
+ORDER BY n.embedding <=> %(vec)s::vector, n.id
+LIMIT %(limit)s
+"""
 FROM_CHUNKS = """
 SELECT n.id FROM kg_evidence v JOIN kg_node n ON n.id = v.node_id
 WHERE v.chunk_id = ANY(%(chunks)s) AND n.type = 'Package'
@@ -52,23 +62,46 @@ LIMIT %(limit)s
 
 
 # Where the graph walk starts: nodes the question names, then the packages the retrieved chunks are about.
-def seeds(conn, question: str, chunks: list[dict], limit: int = MAX_SEEDS) -> list[int]:
+# With `vector_seeds` and the question's vector, the nodes closest in meaning are added after those (at most
+# `vector_seeds` more), so a question that does not use a node's exact name can still reach it. A hub found by
+# meaning is dropped when a package is among the starting nodes, as for names.
+def seeds(
+    conn,
+    question: str,
+    chunks: list[dict],
+    limit: int = MAX_SEEDS,
+    qvec: list[float] | None = None,
+    vector_seeds: int = 0,
+) -> list[int]:
     rows = conn.execute(
         LEXICAL, {'names': phrases(question), 'question': question.casefold(), 'limit': limit}
     ).fetchall()
-    if any(r['type'] == 'Package' for r in rows):
+    near = []
+    if qvec is not None and vector_seeds > 0:
+        near = conn.execute(NEAREST, {'vec': to_literal(qvec), 'limit': vector_seeds}).fetchall()
+    if any(r['type'] == 'Package' for r in [*rows, *near]):
         # The question names a package: a hub it also mentions ('Homebrew formula') must not take over.
         rows = [r for r in rows if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
+        near = [r for r in near if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
     found = [r['id'] for r in rows]
     ids = [c['id'] for c in chunks if isinstance(c['id'], int)]
     if ids:
         found += [
             r['id'] for r in conn.execute(FROM_CHUNKS, {'chunks': ids, 'limit': limit}).fetchall()
         ]
-    return list(dict.fromkeys(found))[:limit]
+    found = list(dict.fromkeys(found))[:limit]
+    return list(dict.fromkeys(found + [r['id'] for r in near]))
 
 
 # The part of the graph around a question: a walk of `depth` steps from every seed, joined into one subgraph.
-def subgraph_for(conn, question: str, chunks: list[dict], depth: int = GRAPH_DEPTH) -> dict:
-    parts = [traverse.neighbors(conn, seed, depth=depth) for seed in seeds(conn, question, chunks)]
+def subgraph_for(
+    conn,
+    question: str,
+    chunks: list[dict],
+    depth: int = GRAPH_DEPTH,
+    qvec: list[float] | None = None,
+    vector_seeds: int = 0,
+) -> dict:
+    starts = seeds(conn, question, chunks, qvec=qvec, vector_seeds=vector_seeds)
+    parts = [traverse.neighbors(conn, seed, depth=depth) for seed in starts]
     return merge_subgraphs(parts) if parts else {'nodes': [], 'edges': [], 'truncated': False}

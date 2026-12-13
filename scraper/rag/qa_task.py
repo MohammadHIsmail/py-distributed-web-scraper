@@ -83,7 +83,12 @@ def handle(request_id: str) -> None:
     if options.get('mode') == 'graph' and s.graph_enabled and req['kind'] != 'search':
         with pool().connection() as conn:
             subgraph = subgraph_for(
-                conn, req['question'], chunks, depth=options.get('depth') or GRAPH_DEPTH
+                conn,
+                req['question'],
+                chunks,
+                depth=options.get('depth') or GRAPH_DEPTH,
+                qvec=vectors[0],
+                vector_seeds=s.graph_vector_seeds,
             )
             facts = fact_sources(subgraph)
             # the chunks the facts' quotes were found in, after the ones the question already retrieved
