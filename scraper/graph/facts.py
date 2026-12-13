@@ -44,6 +44,14 @@ def merge_subgraphs(parts: list[dict]) -> dict:
     }
 
 
+# The walk from a seed the question did not name (a package the retrieved chunks are about), moved `steps`
+# further from the question: its nodes count as that much farther away, so the facts around a package the
+# question names come first. A node the walk from a named seed also reaches keeps its smaller depth when
+# the parts are joined.
+def push_back(part: dict, steps: int = 1) -> dict:
+    return {**part, 'nodes': [{**n, 'depth': n['depth'] + steps} for n in part['nodes']]}
+
+
 # Turns the edges of a subgraph into numbered-source material for the answer step: one sentence per edge,
 # nearest to the question first, each with the quote that is its evidence and the URL of the page.
 # An edge with no evidence is never shown (it cannot be cited).

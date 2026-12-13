@@ -1,7 +1,7 @@
 import re
 
 from scraper.graph import traverse
-from scraper.graph.facts import merge_subgraphs
+from scraper.graph.facts import merge_subgraphs, push_back
 from scraper.rag.cache import to_literal
 
 GRAPH_DEPTH = 2
@@ -61,18 +61,19 @@ LIMIT %(limit)s
 """
 
 
-# Where the graph walk starts: nodes the question names, then the packages the retrieved chunks are about.
+# Where the graph walk starts, in two lists: the nodes the question names, then the packages the retrieved
+# chunks are about.
 # With `vector_seeds` and the question's vector, the nodes closest in meaning are added after those (at most
 # `vector_seeds` more), so a question that does not use a node's exact name can still reach it. A hub found by
 # meaning is dropped when a package is among the starting nodes, as for names.
-def seeds(
+def seed_groups(
     conn,
     question: str,
     chunks: list[dict],
     limit: int = MAX_SEEDS,
     qvec: list[float] | None = None,
     vector_seeds: int = 0,
-) -> list[int]:
+) -> tuple[list[int], list[int]]:
     rows = conn.execute(
         LEXICAL, {'names': phrases(question), 'question': question.casefold(), 'limit': limit}
     ).fetchall()
@@ -83,17 +84,35 @@ def seeds(
         # The question names a package: a hub it also mentions ('Homebrew formula') must not take over.
         rows = [r for r in rows if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
         near = [r for r in near if r['type'] == 'Package' or r['degree'] <= HUB_DEGREE]
-    found = [r['id'] for r in rows]
+    named = [r['id'] for r in rows]
+    found = list(named)
     ids = [c['id'] for c in chunks if isinstance(c['id'], int)]
     if ids:
         found += [
             r['id'] for r in conn.execute(FROM_CHUNKS, {'chunks': ids, 'limit': limit}).fetchall()
         ]
     found = list(dict.fromkeys(found))[:limit]
-    return list(dict.fromkeys(found + [r['id'] for r in near]))
+    named = [i for i in named if i in found]
+    rest = [i for i in dict.fromkeys(found + [r['id'] for r in near]) if i not in named]
+    return named, rest
+
+
+# All the starting nodes in one list, the ones the question names first.
+def seeds(
+    conn,
+    question: str,
+    chunks: list[dict],
+    limit: int = MAX_SEEDS,
+    qvec: list[float] | None = None,
+    vector_seeds: int = 0,
+) -> list[int]:
+    named, rest = seed_groups(conn, question, chunks, limit, qvec, vector_seeds)
+    return named + rest
 
 
 # The part of the graph around a question: a walk of `depth` steps from every seed, joined into one subgraph.
+# A seed the question does not name starts one step farther away, so with 'what does adios2 depend on' the
+# facts of adios2 come before those of the packages that only share the words 'depend on' (Session 18).
 def subgraph_for(
     conn,
     question: str,
@@ -102,6 +121,7 @@ def subgraph_for(
     qvec: list[float] | None = None,
     vector_seeds: int = 0,
 ) -> dict:
-    starts = seeds(conn, question, chunks, qvec=qvec, vector_seeds=vector_seeds)
-    parts = [traverse.neighbors(conn, seed, depth=depth) for seed in starts]
+    named, rest = seed_groups(conn, question, chunks, qvec=qvec, vector_seeds=vector_seeds)
+    parts = [traverse.neighbors(conn, seed, depth=depth) for seed in named]
+    parts += [push_back(traverse.neighbors(conn, seed, depth=depth)) for seed in rest]
     return merge_subgraphs(parts) if parts else {'nodes': [], 'edges': [], 'truncated': False}
