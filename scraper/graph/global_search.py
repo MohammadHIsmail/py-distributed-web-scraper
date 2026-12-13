@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 
 from scraper.rag import prompts
 from scraper.rag.citations import AnswerFormatError, parse_answer
@@ -6,15 +7,17 @@ from scraper.rag.citations import AnswerFormatError, parse_answer
 BATCH_CHARS = 16000  # reports per map call (about 4000 tokens)
 MAX_BATCHES = 5  # at most this many map calls per question
 KEEP_POINTS = 8  # points that reach the final prompt
+LISTING_IN = 4  # a page that more than this many reports list is a listing page, not evidence
 
 # Words of a broad question: it asks about the whole corpus, not about one named package. The handbook lets a
 # model route the question; a word list costs no call, and a wrong guess only moves the question to the
-# other path, where the chunks and the facts are still sent.
+# other path, where the chunks and the facts are still sent. A word inside a name does not count: the
+# package `adwaita-icon-theme` is not a question about themes.
 BROAD = re.compile(
-    r'\b(overall|in general|generally|main (kinds|types|themes|categories|groups)|'
+    r'(?<![\w-])(overall|in general|generally|main (kinds|types|themes|categories|groups)|'
     r'(kinds|types|sorts|groups) of|themes?|most common|common (themes|kinds|types)|overview|'
     r'across (all|the|these)|summar\w+|what (do|are) (the )?(crates|formulae|apps|packages) (mostly|typically)|'
-    r'broadly|big picture)\b',
+    r'broadly|big picture)(?![\w-])',
     re.I,
 )
 
@@ -84,6 +87,12 @@ def load_reports(conn) -> list[dict]:
     return [dict(r) for r in conn.execute(LOAD).fetchall()]
 
 
+# The page to cite for a report: the first one that is not a listing page (the F-Droid package list is the
+# first page of many reports and shows nothing about the claim). If all of its pages are listings, the first.
+def cite_url(urls: list[str], listed: Counter) -> str:
+    return next((u for u in urls if listed[u] <= LISTING_IN), urls[0])
+
+
 # Session 18, global search: ask each batch of community reports what helps with the question (map), keep the
 # best points (reduce). Each point becomes one numbered source for the answer step; its URLs are the pages of
 # the packages in that community, so a claim built on it can still be traced to pages. No database is used
@@ -106,6 +115,7 @@ def global_sources(
         )
         used.append((done.input_tokens, done.output_tokens, done.cached_tokens))
         points += parse_points(done.text, {r['id'] for r in batch})
+    listed = Counter(url for r in reports for url in set(r['urls']))
     sources = []
     for point in reduce_points(points):
         report = by_id[point['report']]
@@ -117,7 +127,7 @@ def global_sources(
                 'kind': 'report',
                 'community_id': report['id'],
                 'title': report['title'],
-                'url': report['urls'][0],
+                'url': cite_url(report['urls'], listed),
                 'urls': report['urls'],
                 'text': f'{report["title"]} ({report["size"]} nodes): {point["text"]}',
             }
