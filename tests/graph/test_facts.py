@@ -3,6 +3,7 @@ from scraper.graph.facts import (
     fact_sources,
     fact_view,
     merge_subgraphs,
+    push_back,
     slim,
     source_urls,
 )
@@ -199,3 +200,45 @@ def test_a_merged_fact_takes_one_place_of_the_limit_and_is_cut_at_the_maximum():
     facts = fact_sources(sub)
     assert [len(f['edge_ids']) for f in facts] == [MAX_MERGED, 5]
     assert len(fact_sources(sub, limit=1)) == 1
+
+
+def test_the_facts_of_a_named_package_come_before_those_of_a_package_found_only_in_the_chunks():
+    named = {
+        'nodes': [
+            node(1, 'Package', 'adios2', 0, 'homebrew:adios2'),
+            node(3, 'License', 'Apache', 1),
+        ],
+        'edges': [edge(20, 'LICENSED_UNDER', 1, 3, 'https://b.test/adios2', 'License: Apache-2.0')],
+        'truncated': False,
+    }
+    other = {
+        'nodes': [node(2, 'Package', 'adapterremoval', 0, 'homebrew:adapterremoval')],
+        'edges': [edge(5, 'DEPENDS_ON', 2, 4, 'https://b.test/adapterremoval', 'Depends on: x')],
+        'truncated': False,
+    }
+    other['nodes'].append(node(4, 'Package', 'x', 1, 'homebrew:x'))
+    # without the push, the lower edge id of the other package puts it first
+    plain = fact_sources(merge_subgraphs([named, other]))
+    assert plain[0]['id'] == 'edge:5'
+    pushed = fact_sources(merge_subgraphs([named, push_back(other)]))
+    assert [f['id'] for f in pushed] == ['edge:20', 'edge:5']
+
+
+def test_push_back_moves_every_node_and_leaves_the_original_alone():
+    part = {
+        'nodes': [node(1, 'Package', 'a', 0), node(2, 'Package', 'b', 1)],
+        'edges': [],
+        'truncated': True,
+    }
+    moved = push_back(part)
+    assert [n['depth'] for n in moved['nodes']] == [1, 2] and moved['truncated'] is True
+    assert [n['depth'] for n in part['nodes']] == [0, 1]
+
+
+def test_a_node_the_named_walk_also_reaches_keeps_its_smaller_depth_after_the_push():
+    zstd = [node(7, 'Package', 'zstd', 1, 'homebrew:zstd')]
+    named = {'nodes': zstd, 'edges': [], 'truncated': False}
+    own_node = [node(7, 'Package', 'zstd', 0, 'homebrew:zstd')]
+    own = {'nodes': own_node, 'edges': [], 'truncated': False}
+    other = push_back(own)
+    assert merge_subgraphs([other, named])['nodes'][0]['depth'] == 1
