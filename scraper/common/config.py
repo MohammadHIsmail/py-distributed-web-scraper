@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     graph_vector_seeds: int = 0
     # chunks behind the facts that are sent with them; 0 = facts only
     graph_evidence_chunks: int = 4
+    global_search_enabled: bool = False  # broad questions are answered from community reports
 
 
 @lru_cache
