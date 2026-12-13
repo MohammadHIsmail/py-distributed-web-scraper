@@ -539,6 +539,11 @@ code {
   border-left: 3px solid #999;
   font-style: italic;
 }
+.source .preview {
+  margin: 0.3rem 0 0 0;
+  opacity: 0.75;
+  font-size: 0.9em;
+}
 
 .refusal {
   padding: 0.8rem;

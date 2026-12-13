@@ -125,6 +125,7 @@ export type FactSource = {
   number: number
   kind: 'fact'
   edge_id: number
+  edge_ids?: number[]
   strength?: number | null
   url: string
   urls: string[]
