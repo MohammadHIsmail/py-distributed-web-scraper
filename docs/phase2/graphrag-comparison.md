@@ -436,6 +436,56 @@ answer. Three weaknesses showed up, none of them a false statement:
 The cost of one global question was not measured in this check; the estimate is about 0.004 USD. The flag stays
 off by default. The case for it rests on three questions read by hand.
 
+### Facts that share one quote
+
+A page field such as `Depends on: a, b, c` is the evidence of one edge per name, so `adios2` with 21 dependencies
+used to spend 21 of the 25 fact places on one quote. Edges with the same relation, the same source node, the same
+kind, the same page, the same quote and the same strength are now told as one fact, at most 30 relations in
+one. Each relation stays its own sentence, so a claim can still quote one of them. In the Ask page the
+`adios2` question shows all 21 dependencies as one fact (`[5]`), which takes one place of the limit.
+
+The evaluation on `main` after this change (`graph-A-merged`) gave Recall@5 85%, Coverage@5 79% and correct 96%,
+the same as `graph-A-novec` in every category. The merge changes how many facts fit in the context, not what the
+30 questions retrieve, so it had no effect on these numbers.
+
+### Fixes after the global search check
+
+The two faults found by hand are fixed. The word list for broad questions no longer matches a word inside a
+package name, so the `mh-06` question about `adwaita-icon-theme` stays local. A report now cites the first of its
+pages that fewer than five reports share, so the generic F-Droid listing is skipped; a report whose pages are all
+listings keeps its first. Both are covered by unit tests. They change neither a retrieval number nor the cost,
+and global search stays off by default.
+
+### Seeds the question names come first
+
+The question "what does adios2 depend on" showed a weakness in the order of the facts. The walk starts from the
+packages the question names and also from the packages the retrieved chunks are about. All starting nodes were at
+depth 0, so their facts ranked equally and ties went to the lowest edge id. The keyword search had returned
+chunks of `adapterremoval`, `advai-cli`, `aerleon` and `alot` (they contain "Depends on:"), so 12 of the 18
+nearest facts were about those packages and 6 about `adios2`. The answer was right, but the other facts took
+places of the 25. A walk from a starting package that the question does not name now begins one step farther
+away (`push_back` in `scraper/graph/facts.py`), so the named package comes first. A question that names no
+package is not changed, because then all starting nodes come from chunks.
+
+| Category | Recall@5 before | Recall@5 after | Correct before | Correct after |
+| --- | --- | --- | --- | --- |
+| single_fact | 100% | 100% | 100% | 100% |
+| multi_source | 67% | 67% | 83% | 83% |
+| multi_hop | 75% | 100% | 100% | 100% |
+| listing | 100% | 100% | 100% | 100% |
+| all | 85% | 92% | 96% | 96% |
+
+"Before" is `graph-A-novec`, "after" is `graph-A-seedorder`. Coverage@5 went from 79% to 90%, and the four
+unanswerable questions are still refused. The question by question comparison (`diff`) shows 30 questions with the
+same verdict, none better and none worse. So the gain is in retrieval: an expected page is more often among the
+first five sources, and the answers did not change on these 30 questions. Recall@5 counts an expected URL in the
+first five sources, and the facts and chunks are both sources, so a better order of facts can raise it without
+changing what the model answers.
+
+The run `graph-A-merged` (merged facts, the global search fixes, the old seed order) is identical to `graph-A-novec`, so
+the whole gain comes from the seed order. The 8 multi-hop questions make the change from 75% to 100% a
+difference of two questions, so it is a gain worth keeping and not a proof.
+
 ### What is left, updated
 
 - `ms-02`: seed selection (see above), not the hub's walk or facts.
@@ -453,6 +503,9 @@ off by default. The case for it rests on three questions read by hand.
 - The loose rule merged `baresip+` into `baresip`, which are different apps.
 - Global search lists its 8 best report points without counts or sizes, so a group of three nodes looks as
   important as a group of thirty, and a partial list can read as complete.
-- For several F-Droid reports the first link is the generic listing page, so the citation does not show the
-  claim.
-- The word list for broad questions matches `theme` inside a package name (`adwaita-icon-theme`).
+- Fixed in global search fixes: the generic F-Droid listing as the first link of a report, and `theme` matched inside a
+  package name. Not yet checked in the Ask page with the flag on.
+- Two quotes for one edge (the same `sphinx-doc` edge of `adapterremoval` from a table row and from the
+  `Depends on` line) are still two facts, because the merge needs the same quote.
+- The seed order measures better retrieval and no change in the verdicts of the 30 questions. Questions that name
+  no package, or that name two, were not looked at separately.
