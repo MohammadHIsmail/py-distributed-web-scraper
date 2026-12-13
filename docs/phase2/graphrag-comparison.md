@@ -304,7 +304,7 @@ rebuild was made. The full backfill after P2-32b cost 1.08 USD (3,855 extraction
 
 Each step below was measured on the same 30 questions, with the same judge and profile.
 
-### Strength and model matching (P2-32b)
+### Strength and model matching
 
 Each extracted relation now carries a strength from 1 to 10 for how clearly the page states it, and look-alike
 names are matched by the model as a last step. The graph was rebuilt once (see "Cost" above), and the evaluation
@@ -377,6 +377,23 @@ question asks for licenses written "Apache-2.0 OR MIT, in that order". The `grap
 says the crate `bitflags` has that license, although the same run lists it as "MIT OR Apache-2.0"
 for `ms-01`, and the judge still marked it correct. The 96% is therefore an upper estimate. Treat
 the retrieval numbers, which are counted from the pages listed, as the more reliable comparison.
+
+### Community reports
+
+The graph was split into communities and each got a model-written report: a title, a summary and findings.
+150 reports were written for 0.0249 USD (150 calls in `model_usage`, under the 0.11 USD limit). The largest
+group has 31 nodes. 4 of the 12 largest reports (1, 3, 7 and 8, chosen to be different kinds of
+group) were checked against their members. Every package a report names is in its group, and every license, dependency,
+category and keyword it states matches the graph. None of the 4 contains a false claim.
+
+Three limits showed up, none of them a wrong statement. Report 3 (AGPL-licensed packages) is counted as 25
+nodes but holds about 12 apps, because many apps exist twice, once under the page title and once under the
+package id (`Tichu Counter` and `ch.tichu.counter`). Its content is only the links of the license node. The
+title of report 8 (asynchronous logging and tracing) covers the tokio crates `tokio-macros` and `tokio-util`
+only through the Asynchronous category; they have nothing to do with logging. The title of report 7 names
+hashing, which does not apply to `either` (it is a data-structure crate). The sample is 4 of 150 reports, so
+it shows that the reports are not invented, not that all 150 are right. The check sheets are in `data/` and are
+not committed.
 
 ### What is left, updated
 
