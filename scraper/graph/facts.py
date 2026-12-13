@@ -2,6 +2,8 @@ from collections import Counter
 from itertools import groupby
 
 MAX_FACTS = 25
+# Edges that share one evidence quote are told as one fact; at most this many relations in one of them.
+MAX_MERGED = 30
 # An edge's node with more links than this counts as a hub (the same idea as HUB_DEGREE in retrieval.py).
 HUB_EDGES = 50
 
@@ -88,31 +90,57 @@ def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
         batch = list(group)
         ordered += spread(batch) if key[1] else batch
     ranked = ordered
-    facts = []
-    for edge in ranked[:limit]:
-        kind = edge['props'].get('kind')
-        sentence = (
-            f'{label(nodes[edge["src"]])} {RELATION[edge["type"]]} {label(nodes[edge["dst"]])}'
-        )
-        sentence += f' ({kind} dependency).' if kind else '.'
+    # Edges made from one page field share their quote: 'Depends on: a, b, c' is the evidence of three edges.
+    # They are told as one fact, so the long quote is sent once and takes one place of the limit. Each relation
+    # stays its own sentence, so a claim can still quote any one of them.
+    groups: list[list[dict]] = []
+    open_group: dict[tuple, list[dict]] = {}
+    for edge in ranked:
         proof = edge['evidence'][0]
-        strength = edge.get('strength')
+        key = (
+            edge['type'],
+            edge['src'],
+            edge['props'].get('kind'),
+            proof['url'],
+            proof['span'],
+            edge.get('strength'),
+        )
+        group = open_group.get(key)
+        if group is None or len(group) >= MAX_MERGED:
+            group = open_group[key] = []
+            groups.append(group)
+        group.append(edge)
+    facts = []
+    for group in groups[:limit]:
+        first = group[0]
+        proof = first['evidence'][0]
+        sentences = []
+        for edge in group:
+            kind = edge['props'].get('kind')
+            sentence = (
+                f'{label(nodes[edge["src"]])} {RELATION[edge["type"]]} {label(nodes[edge["dst"]])}'
+            )
+            sentences.append(sentence + (f' ({kind} dependency).' if kind else '.'))
+        text = ' '.join(sentences)
+        strength = first.get('strength')
         # A relation the model found carries its own rating (1 to 10); one made from a page field is exact.
         if strength:
-            sentence += f' The model rated how clearly the page states this {strength}/10.'
+            text += f' The model rated how clearly the page states this {strength}/10.'
+        proofs = [p for edge in group for p in edge['evidence']]
         facts.append(
             {
-                'id': f'edge:{edge["id"]}',
+                'id': f'edge:{first["id"]}',
                 'kind': 'fact',
-                'edge_id': edge['id'],
+                'edge_id': first['id'],
+                'edge_ids': [edge['id'] for edge in group],
                 'strength': strength,
                 'url': proof['url'],
-                'urls': list(dict.fromkeys(e['url'] for e in edge['evidence'])),
+                'urls': list(dict.fromkeys(p['url'] for p in proofs)),
                 # the chunks the evidence was found in, so the chunks behind a fact can be sent with it
                 'chunk_ids': list(
-                    dict.fromkeys(e['chunk_id'] for e in edge['evidence'] if e.get('chunk_id'))
+                    dict.fromkeys(p['chunk_id'] for p in proofs if p.get('chunk_id'))
                 ),
-                'text': f'{sentence} Evidence on the page: "{proof["span"]}"',
+                'text': f'{text} Evidence on the page: "{proof["span"]}"',
             }
         )
     return facts
@@ -124,6 +152,7 @@ def fact_view(number: int, fact: dict) -> dict:
         'number': number,
         'kind': 'fact',
         'edge_id': fact['edge_id'],
+        'edge_ids': fact.get('edge_ids', [fact['edge_id']]),
         'strength': fact.get('strength'),
         'url': fact['url'],
         'urls': fact['urls'],

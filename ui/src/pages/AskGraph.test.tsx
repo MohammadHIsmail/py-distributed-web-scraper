@@ -95,4 +95,27 @@ describe('Ask page in GraphRAG mode', () => {
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(await screen.findByText('community report')).toBeInTheDocument()
   })
+  it('shows the first words of a chunk that was retrieved but not cited', async () => {
+    const chunk = {
+      number: 2,
+      chunk_id: 'c1',
+      url: 'https://x.test/wget',
+      site_key: 'homebrew',
+      heading_path: ['Homebrew Formulae', 'wget'],
+      document_version: 2,
+      text: 'Depends on: openssl@4, libidn2, gettext and more text after that',
+      score: 0.5,
+      keyword_rank: 1,
+      vector_rank: 2,
+    }
+    server.use(http.post(url('/ask'), () => HttpResponse.json({ ...done, sources: [fact, chunk] })))
+    mockLoggedIn(VIEWER)
+    mockGet('/sites', [])
+    renderApp('/ask')
+    const user = userEvent.setup()
+    await user.selectOptions(await screen.findByLabelText('Mode'), 'graph')
+    await user.type(screen.getByLabelText('Question'), 'what does wget need?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(await screen.findByText(/Depends on: openssl@4, libidn2/)).toBeInTheDocument()
+  })
 })

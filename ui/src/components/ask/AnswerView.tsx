@@ -10,6 +10,12 @@ const numbersOf = (claim: AskDone['claims'][number]) =>
 const isFact = (s: AnySource): s is FactSource => 'kind' in s && s.kind === 'fact'
 const isReport = (s: AnySource): s is ReportSource => 'kind' in s && s.kind === 'report'
 
+// The first words of a chunk, so two chunks of one page can be told apart in the list.
+const preview = (text: string) => {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  return flat.length > 200 ? flat.slice(0, 200) + '…' : flat
+}
+
 function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] }) {
   return (
     <li id={'source-' + source.number} className='source'>
@@ -40,6 +46,9 @@ function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] })
       {quotes.map((q, i) => (
         <blockquote key={i}>{q}</blockquote>
       ))}
+      {!isFact(source) && !isReport(source) && quotes.length === 0 && source.text && (
+        <p className='preview'>{preview(source.text)}</p>
+      )}
     </li>
   )
 }
