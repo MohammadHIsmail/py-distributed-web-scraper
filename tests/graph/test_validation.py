@@ -5,7 +5,7 @@ from scraper.graph.normalize import (
     split_license,
     squeeze,
 )
-from scraper.graph.ontology import load, validate_extraction
+from scraper.graph.ontology import clean_strength, load, validate_extraction
 
 CHUNK = 'wget requires openssl at runtime. It is licensed under the GPL-3.0 license.'
 ONT = load()
@@ -97,3 +97,25 @@ def test_keys_and_squeeze():
 def test_packages_keep_their_plural():
     assert squeeze('nodes', fold_plural=False) != squeeze('node', fold_plural=False)
     assert squeeze('Tools') == squeeze('tool')
+
+
+def test_strength_is_kept_as_a_whole_number_from_1_to_10():
+    assert [clean_strength(v) for v in (7, 7.4, '9', 0, 99, -3)] == [7, 7, 9, 1, 10, 1]
+    assert [clean_strength(v) for v in (None, 'high', True, [], float('nan'))] == [None] * 5
+    raw = {
+        'edges': [
+            {
+                'type': 'DEPENDS_ON',
+                'from': 'wget',
+                'to': 'openssl',
+                'strength': 8,
+                'span': 'requires openssl',
+            },
+            {'type': 'DEPENDS_ON', 'from': 'wget', 'to': 'zlib', 'span': 'requires zlib'},
+        ]
+    }
+    out = validate_extraction(raw, CHUNK + ' requires zlib', ONT)
+    assert [e['strength'] for e in out.edges] == [
+        8,
+        None,
+    ]  # a missing strength does not reject the edge

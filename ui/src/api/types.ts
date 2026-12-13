@@ -124,6 +124,7 @@ export type FactSource = {
   number: number
   kind: 'fact'
   edge_id: number
+  strength?: number | null
   url: string
   urls: string[]
   text: string
@@ -136,6 +137,7 @@ export type GraphEdge = {
   src: number
   dst: number
   props: Record<string, string>
+  strength?: number
 }
 export type Subgraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
 export type NodeHit = { id: number; type: string; key: string; name: string; degree: number }

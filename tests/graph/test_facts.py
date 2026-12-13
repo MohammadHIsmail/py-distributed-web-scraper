@@ -119,3 +119,32 @@ def test_the_facts_of_a_hub_are_spread_over_its_registries():
     facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
     assert [f['url'].split('/')[2] for f in facts[:6]] == ['f.test', 'c.test'] * 3
     assert len(facts) == 25
+
+
+def test_a_fact_the_model_rated_shows_its_strength_and_a_field_fact_does_not():
+    nodes = [
+        {'id': 1, 'type': 'Package', 'key': 'homebrew:wget', 'name': 'wget', 'depth': 0},
+        {'id': 2, 'type': 'Package', 'key': 'homebrew:openssl', 'name': 'openssl', 'depth': 1},
+        {'id': 3, 'type': 'License', 'key': 'gpl-3.0', 'name': 'GPL-3.0', 'depth': 1},
+    ]
+    proof = [{'url': 'https://x.test/wget', 'span': 'requires openssl', 'chunk_id': 5}]
+    edges = [
+        {
+            'id': 10,
+            'type': 'DEPENDS_ON',
+            'src': 1,
+            'dst': 2,
+            'props': {},
+            'evidence': proof,
+            'strength': 8,
+        },
+        {'id': 11, 'type': 'LICENSED_UNDER', 'src': 1, 'dst': 3, 'props': {}, 'evidence': proof},
+    ]
+    facts = fact_sources({'nodes': nodes, 'edges': edges, 'truncated': False})
+    by_edge = {f['edge_id']: f for f in facts}
+    assert 'rated how clearly the page states this 8/10' in by_edge[10]['text']
+    assert by_edge[10]['strength'] == 8 and fact_view(1, by_edge[10])['strength'] == 8
+    assert 'rated' not in by_edge[11]['text'] and by_edge[11]['strength'] is None
+    assert by_edge[10]['chunk_ids'] == [5]
+    slimmed = slim({'nodes': nodes, 'edges': edges, 'truncated': False})['edges']
+    assert slimmed[0]['strength'] == 8 and 'strength' not in slimmed[1]
