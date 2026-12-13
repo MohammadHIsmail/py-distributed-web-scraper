@@ -29,6 +29,14 @@ def test_broad_questions_are_told_apart_from_questions_about_one_package():
     assert is_broad('What themes appear across all the formulae?')
     assert not is_broad('What license does wget use?')
     assert not is_broad('Which formulae depend on openssl?')
+    assert is_broad('What are the main kinds of Rust crates in the data?')
+
+
+def test_a_word_inside_a_package_name_does_not_make_a_question_broad():
+    assert not is_broad(
+        'Which license covers adwaita-icon-theme, a dependency of the aravis formula?'
+    )
+    assert is_broad('Which themes are common in the formulae?')
 
 
 def test_reports_are_split_into_a_limited_number_of_batches():
@@ -78,3 +86,20 @@ def test_a_point_of_a_report_with_no_page_is_not_used():
     reply = json.dumps({'points': [{'report': 2, 'text': 'something', 'score': 80}]})
     sources, _ = global_sources([report(2, urls=())], 'overview', FakeChat([reply]))
     assert sources == []
+
+
+def test_the_cited_page_skips_a_listing_page_that_many_reports_share():
+    listing = 'https://x.test/packages/'
+    reports = [report(i, urls=(listing, f'https://x.test/p{i}')) for i in range(1, 7)]
+    reply = json.dumps({'points': [{'report': 2, 'text': 'a camera app', 'score': 80}]})
+    sources, _ = global_sources(reports, 'overview', FakeChat([reply]))
+    assert sources[0]['url'] == 'https://x.test/p2'
+    assert sources[0]['urls'][0] == listing  # the list of pages is left as it was
+
+
+def test_a_report_whose_pages_are_all_listings_keeps_its_first_page():
+    listing = 'https://x.test/packages/'
+    reports = [report(i, urls=(listing,)) for i in range(1, 7)]
+    reply = json.dumps({'points': [{'report': 1, 'text': 'something', 'score': 80}]})
+    sources, _ = global_sources(reports, 'overview', FakeChat([reply]))
+    assert sources[0]['url'] == listing
