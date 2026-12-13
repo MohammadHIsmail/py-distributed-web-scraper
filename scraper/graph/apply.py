@@ -19,7 +19,7 @@ def apply_extraction(conn, extraction: dict, ctx: dict) -> dict:
             ids[key] = resolve_node(conn, node_type, name, ctx['site_key'], ctx['source_url'])
         return ids[key]
 
-    def evidence(span: str, chunk_id: int | None, **target) -> None:
+    def evidence(span: str, chunk_id: int | None, strength: int | None = None, **target) -> None:
         store.add_evidence(
             conn,
             document_id=ctx['document_id'],
@@ -27,6 +27,7 @@ def apply_extraction(conn, extraction: dict, ctx: dict) -> dict:
             chunk_id=chunk_id,
             source_url=ctx['source_url'],
             span=span,
+            strength=strength,
             **target,
         )
 
@@ -40,5 +41,5 @@ def apply_extraction(conn, extraction: dict, ctx: dict) -> dict:
         if src == dst:  # a package that lists itself
             continue
         eid = store.upsert_edge(conn, item['type'], src, dst, item.get('props') or {})
-        evidence(item['span'], item.get('chunk_id'), edge_id=eid)
+        evidence(item['span'], item.get('chunk_id'), item.get('strength'), edge_id=eid)
     return ids

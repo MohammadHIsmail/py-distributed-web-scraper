@@ -35,7 +35,9 @@ LIMIT %(limit)s
 
 EDGES = """
 SELECT e.id, e.type, e.src_id AS src, e.dst_id AS dst, e.props,
-       coalesce((SELECT jsonb_agg(jsonb_build_object('url', v.source_url, 'span', v.span, 'chunk_id', v.chunk_id)
+       (SELECT max(v.strength) FROM kg_evidence v WHERE v.edge_id = e.id) AS strength,
+       coalesce((SELECT jsonb_agg(jsonb_build_object('url', v.source_url, 'span', v.span, 'chunk_id', v.chunk_id,
+                                                     'strength', v.strength)
                                   ORDER BY v.id)
                  FROM kg_evidence v WHERE v.edge_id = e.id), '[]'::jsonb) AS evidence
 FROM kg_edge e

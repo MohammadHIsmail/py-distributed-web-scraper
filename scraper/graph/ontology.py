@@ -38,6 +38,7 @@ class RawEdge(BaseModel):
     dst: str = Field(alias='to', min_length=1)
     props: dict = Field(default_factory=dict)
     span: str = Field(min_length=1)
+    strength: object = None  # 1 to 10, as the prompt defines it; anything else counts as not given
 
 
 @dataclass
@@ -45,6 +46,18 @@ class Extraction:
     nodes: list[dict] = field(default_factory=list)
     edges: list[dict] = field(default_factory=list)
     rejected: list[dict] = field(default_factory=list)
+
+
+# The model's strength score as a whole number from 1 to 10, or None when it gave none or gave a non-number.
+# A number outside the range is moved to the nearest end: the model did try to rate the relation.
+def clean_strength(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        number = round(float(value))  # type: ignore[arg-type]
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return min(10, max(1, number))
 
 
 # The span has to be a real quote from the chunk (ignoring spacing and case): this is the provenance.
@@ -116,6 +129,7 @@ def validate_extraction(raw: object, chunk_text: str, ontology: Ontology) -> Ext
                     'dst': clean(edge.dst),
                     'props': edge.props,
                     'span': edge.span,
+                    'strength': clean_strength(edge.strength),
                 }
             )
     out.nodes = list(nodes.values())

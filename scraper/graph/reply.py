@@ -2,7 +2,7 @@ from scraper.graph.ontology import Extraction, Ontology, validate_extraction
 from scraper.rag.citations import parse_answer
 
 # Relations that only code creates (from the page's own data), so the model may not claim them.
-CODE_ONLY = {'AVAILABLE_ON', 'SAME_PROJECT_AS'}
+CODE_ONLY = {'AVAILABLE_ON', 'SAME_PROJECT_AS', 'LINKS_TO'}
 
 
 # The ontology as plain text for the prompt, so the model sees exactly what the validator will accept.
