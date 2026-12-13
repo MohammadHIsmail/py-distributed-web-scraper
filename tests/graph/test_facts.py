@@ -1,4 +1,11 @@
-from scraper.graph.facts import fact_sources, fact_view, merge_subgraphs, slim, source_urls
+from scraper.graph.facts import (
+    MAX_MERGED,
+    fact_sources,
+    fact_view,
+    merge_subgraphs,
+    slim,
+    source_urls,
+)
 
 
 def node(i, kind, name, depth, key=None):
@@ -148,3 +155,47 @@ def test_a_fact_the_model_rated_shows_its_strength_and_a_field_fact_does_not():
     assert by_edge[10]['chunk_ids'] == [5]
     slimmed = slim({'nodes': nodes, 'edges': edges, 'truncated': False})['edges']
     assert slimmed[0]['strength'] == 8 and 'strength' not in slimmed[1]
+
+
+def field_nodes(count):
+    nodes = [node(1, 'Package', 'adios2', 0, 'homebrew:adios2')]
+    nodes += [node(10 + i, 'Package', f'dep{i}', 1, f'homebrew:dep{i}') for i in range(count)]
+    return nodes
+
+
+LINE = 'Depends on: dep0, dep1, dep2'
+
+
+def test_edges_that_share_one_quote_are_told_as_one_fact():
+    edges = [edge(20 + i, 'DEPENDS_ON', 1, 10 + i, 'https://b.test/adios2', LINE) for i in range(3)]
+    facts = fact_sources({'nodes': field_nodes(3), 'edges': edges, 'truncated': False})
+    assert len(facts) == 1
+    fact = facts[0]
+    assert fact['edge_id'] == 20 and fact['edge_ids'] == [20, 21, 22]
+    # every relation keeps its own sentence, so a claim can still quote any one of them
+    for i in range(3):
+        assert f'adios2 (homebrew) depends on dep{i} (homebrew).' in fact['text']
+    assert fact['text'].count(LINE) == 1
+    assert fact['text'].endswith(f'Evidence on the page: "{LINE}"')
+    assert fact_view(4, fact)['edge_ids'] == [20, 21, 22]
+
+
+def test_a_different_quote_kind_or_source_node_is_not_merged():
+    edges = [
+        edge(20, 'DEPENDS_ON', 1, 10, 'https://b.test/adios2', LINE),
+        edge(21, 'DEPENDS_ON', 1, 11, 'https://b.test/adios2', LINE, {'kind': 'build'}),
+        edge(22, 'DEPENDS_ON', 1, 12, 'https://b.test/adios2', 'another line'),
+    ]
+    facts = fact_sources({'nodes': field_nodes(3), 'edges': edges, 'truncated': False})
+    assert [f['edge_ids'] for f in facts] == [[20], [21], [22]]
+
+
+def test_a_merged_fact_takes_one_place_of_the_limit_and_is_cut_at_the_maximum():
+    count = MAX_MERGED + 5
+    edges = [
+        edge(20 + i, 'DEPENDS_ON', 1, 10 + i, 'https://b.test/adios2', LINE) for i in range(count)
+    ]
+    sub = {'nodes': field_nodes(count), 'edges': edges, 'truncated': False}
+    facts = fact_sources(sub)
+    assert [len(f['edge_ids']) for f in facts] == [MAX_MERGED, 5]
+    assert len(fact_sources(sub, limit=1)) == 1
