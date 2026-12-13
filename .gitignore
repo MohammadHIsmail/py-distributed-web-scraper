@@ -18,3 +18,4 @@ ui/dist/
 data/
 *.log
 benchmark.csv
+*.dump
