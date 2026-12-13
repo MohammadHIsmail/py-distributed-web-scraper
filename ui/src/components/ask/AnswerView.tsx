@@ -19,6 +19,7 @@ function SourceCard({ source, quotes }: { source: AnySource; quotes: string[] })
       {isFact(source) ? (
         <div className='meta-line'>
           <span className='badge'>graph fact</span>
+          {source.strength != null && <span>confidence {source.strength}/10</span>}
           <span>{source.text}</span>
         </div>
       ) : (

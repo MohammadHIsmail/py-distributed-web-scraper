@@ -30,10 +30,13 @@ type or a relation: anything outside this list is rejected and logged (`kg_rejec
 1. Exact alias: the name was seen before as an alias of an existing node of that type.
 2. Normalized key: the normalized name equals the key of an existing node.
 3. Loose rule: letters and digits only, ignoring case and punctuation (and a plural 's' for Keyword, Category and License; never for Package, because `node` and `nodes` are different projects). Every merge by rule 2 or 3 is written to `kg_merge_log` and the surface form is kept as an alias.
+4. Model decision (last resort, `python -m scraper.graph.lookalikes`): Keyword, Category and License names that the rules kept apart but that look alike are sent to a model in batches, with how many packages use each name and a few of them. It may merge only entries of one group that was sent, and it is told to keep apart different versions of a license and a topic from a narrower one. Packages are never merged this way. These merges are logged with the rule `llm` and the model's reason.
 
 ## Evidence
 
 Every node and edge has at least one evidence row: document, version, chunk, URL and the exact quote (span). An item with no evidence is deleted.
+
+A relation found by the model also carries a **strength** from 1 to 10 on its evidence row: 10 = the passage states it directly and plainly, 5 = it can be read from the passage but is not stated outright, 1 = the two are only loosely connected. The model rates it, so it can be wrong; the answer shows it next to the fact and never replaces the quote. A relation made from a page's own fields has no strength: it is exact.
 
 ## What the data supports
 

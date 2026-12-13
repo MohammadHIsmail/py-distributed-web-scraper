@@ -64,6 +64,7 @@ def test_edges_come_with_evidence_and_only_between_the_nodes_found():
         'url': 'https://x.test/a',
         'span': 'a b',
         'chunk_id': None,
+        'strength': None,  # a page-field fact has no rating (P2-32b)
     }
 
 

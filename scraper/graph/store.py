@@ -76,9 +76,18 @@ def add_evidence(
     chunk_id: int | None,
     source_url: str,
     span: str,
+    strength: int | None = None,
 ) -> None:
+    # A repeat of the same evidence changes nothing, except that it can add the strength a first run lacked.
+    conflict = (
+        'ON CONFLICT (edge_id, document_id, document_version, md5(span)) WHERE edge_id IS NOT NULL '
+        'DO UPDATE SET strength = coalesce(EXCLUDED.strength, kg_evidence.strength)'
+        if edge_id is not None
+        else 'ON CONFLICT DO NOTHING'
+    )
     conn.execute(
-        'INSERT INTO kg_evidence (node_id, edge_id, document_id, document_version, chunk_id, source_url, span) '
-        'VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING',
-        (node_id, edge_id, document_id, document_version, chunk_id, source_url, span),
+        'INSERT INTO kg_evidence '
+        '(node_id, edge_id, document_id, document_version, chunk_id, source_url, span, strength) '
+        f'VALUES (%s, %s, %s, %s, %s, %s, %s, %s) {conflict}',
+        (node_id, edge_id, document_id, document_version, chunk_id, source_url, span, strength),
     )

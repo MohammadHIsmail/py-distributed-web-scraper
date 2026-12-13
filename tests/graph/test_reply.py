@@ -12,6 +12,7 @@ def test_prompt_lists_the_ontology_but_not_code_only_relations():
     text = render_ontology(ONT)
     assert 'DEPENDS_ON: Package -> Package; property kind must be one of' in text
     assert 'SAME_PROJECT_AS' not in text and 'AVAILABLE_ON' not in text and '- License' in text
+    assert 'LINKS_TO' not in text  # made from the links table; showing it changes every cache key
 
 
 def test_fenced_reply_is_parsed_and_validated():

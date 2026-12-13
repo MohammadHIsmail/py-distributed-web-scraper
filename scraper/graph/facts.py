@@ -96,11 +96,16 @@ def fact_sources(subgraph: dict, limit: int = MAX_FACTS) -> list[dict]:
         )
         sentence += f' ({kind} dependency).' if kind else '.'
         proof = edge['evidence'][0]
+        strength = edge.get('strength')
+        # A relation the model found carries its own rating (1 to 10); one made from a page field is exact.
+        if strength:
+            sentence += f' The model rated how clearly the page states this {strength}/10.'
         facts.append(
             {
                 'id': f'edge:{edge["id"]}',
                 'kind': 'fact',
                 'edge_id': edge['id'],
+                'strength': strength,
                 'url': proof['url'],
                 'urls': list(dict.fromkeys(e['url'] for e in edge['evidence'])),
                 # the chunks the evidence was found in, so the chunks behind a fact can be sent with it
@@ -119,6 +124,7 @@ def fact_view(number: int, fact: dict) -> dict:
         'number': number,
         'kind': 'fact',
         'edge_id': fact['edge_id'],
+        'strength': fact.get('strength'),
         'url': fact['url'],
         'urls': fact['urls'],
         'text': fact['text'],
@@ -138,7 +144,11 @@ def slim(subgraph: dict) -> dict:
     return {
         'nodes': [{k: n[k] for k in ('id', 'type', 'name', 'depth')} for n in subgraph['nodes']],
         'edges': [
-            {k: e[k] for k in ('id', 'type', 'src', 'dst', 'props')} for e in subgraph['edges']
+            {
+                **{k: e[k] for k in ('id', 'type', 'src', 'dst', 'props')},
+                **({'strength': e['strength']} if e.get('strength') else {}),
+            }
+            for e in subgraph['edges']
         ],
         'truncated': subgraph.get('truncated', False),
     }
