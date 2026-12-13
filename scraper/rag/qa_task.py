@@ -7,6 +7,7 @@ from scraper.common.db import pool
 from scraper.crawler.celery_app import app
 from scraper.graph.evidence_chunks import chunks_behind
 from scraper.graph.facts import fact_sources, fact_view, slim, source_urls
+from scraper.graph.global_search import global_sources, is_broad, load_reports, report_view
 from scraper.graph.retrieval import GRAPH_DEPTH, subgraph_for
 from scraper.rag import requests as qa
 from scraper.rag.answer import answer_from_chunks
@@ -80,6 +81,7 @@ def handle(request_id: str) -> None:
             record_usage(conn, 'rerank', chat.model, tin, tout)
     material: list[dict] = list(chunks)
     subgraph = None
+    scope = 'local'
     if options.get('mode') == 'graph' and s.graph_enabled and req['kind'] != 'search':
         with pool().connection() as conn:
             subgraph = subgraph_for(
@@ -93,10 +95,29 @@ def handle(request_id: str) -> None:
             facts = fact_sources(subgraph)
             # the chunks the facts' quotes were found in, after the ones the question already retrieved
             behind = chunks_behind(conn, facts, {c['id'] for c in chunks}, s.graph_evidence_chunks)
+            reports = (
+                load_reports(conn) if s.global_search_enabled and is_broad(req['question']) else []
+            )
         # facts first: they are the shortest path to the answer
         material = [*facts, *chunks, *behind]
+        # a broad question: the community reports come first (Session 18, global search)
+        if reports:
+            mapper = get_chat('extract')
+            points, used = global_sources(reports, req['question'], mapper)
+            with pool().connection() as conn:
+                for tokens_in, tokens_out, tokens_cached in used:
+                    record_usage(
+                        conn, 'global_map', mapper.model, tokens_in, tokens_out, tokens_cached
+                    )
+            if points:
+                material = [*points, *material]
+                scope = 'global'
     sources = [
-        fact_view(i, m) if m.get('kind') == 'fact' else source_view(i, m)
+        fact_view(i, m)
+        if m.get('kind') == 'fact'
+        else report_view(i, m)
+        if m.get('kind') == 'report'
+        else source_view(i, m)
         for i, m in enumerate(material, 1)
     ]
     if req['kind'] == 'search':
@@ -123,6 +144,7 @@ def handle(request_id: str) -> None:
             'model': chat.model,
         }
         if subgraph is not None:
+            result['scope'] = scope
             result['subgraph'] = slim(subgraph)
             result['retrieved_urls'] = source_urls(material)
     if search_question != question:

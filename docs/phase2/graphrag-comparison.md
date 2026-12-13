@@ -21,9 +21,9 @@
   F-Droid app are different projects, and so are the Homebrew formula `ares` and the F-Droid app `Ares`. Both
   edges were deleted from the graph, which is why the edge count above has no SAME_PROJECT_AS. A name alone is
   not enough to say two packages are the same project (see "What is left").
-- These Setup figures describe the graph before the P2-32b rebuild. After it the graph has 2,194 nodes and
+- These Setup figures describe the graph before the strength and lookalike rebuild. After it the graph has 2,194 nodes and
   21,648 evidence rows, and 35 merges (19 by the exact key, 14 by the loose rule, 2 by the model); see
-  "After P2-32a to P2-32c".
+  "After Global Search".
 
 ## Results by category
 
@@ -297,12 +297,13 @@ and PR #87 added `LINKS_TO` there (three lines). This is the most likely cause; 
 `scraper/graph/reply.py`), so every prompt gained a line, every cache key changed and every page was extracted again.
 The same gap let the model return `LINKS_TO` edges. `LINKS_TO` was added to `CODE_ONLY` in PR #92, which changes the
 prompt once anyway (strength), so that one rebuild also removes the line. No further change that needs a
-rebuild was made. The full backfill after P2-32b cost 1.08 USD (3,855 extraction calls, 2.615 to 3.698 USD in
+rebuild was made. The full backfill after strength and lookalike cost 1.08 USD (3,855 extraction calls, 2.615 to 3.698 USD in
 `model_usage`), after a trial on 15 pages that cost 0.015 USD.
 
-## After P2-32a to P2-32c
+## After Global search
 
-Each step below was measured on the same 30 questions, with the same judge and profile.
+The strength and vector-seed steps were measured on the same 30 questions, with the same judge and profile.
+The community reports and global search were checked by hand, because the 30 questions hardly exercise them.
 
 ### Strength and model matching
 
@@ -395,6 +396,46 @@ hashing, which does not apply to `either` (it is a data-structure crate). The sa
 it shows that the reports are not invented, not that all 150 are right. The check sheets are in `data/` and are
 not committed.
 
+### Global search
+
+A broad question (picked by a word list, with no model call) sends the community reports to the model in batches,
+keeps the 8 best points and answers from them first. It is off by default (`GLOBAL_SEARCH_ENABLED=false`).
+
+The gate was the evaluation with the flag on (`graph-A-global`): Recall@5 85%, Coverage@5 79% and correct 96%, the
+same as `graph-A-novec`. The retrieved pages and the verdicts are identical for 30 of 30 questions, and all four
+unanswerable questions are still refused (100%). This shows that the flag does not break the 30 questions. It
+does not show that global search is good, because only one of the 30 questions counts as broad, and that one is a
+false positive: `mh-06` names the package `adwaita-icon-theme` and the word list contains `theme`. Its result did
+not change.
+
+The real check was by hand. Three broad questions and one control were asked with the flag on and off (a scratch
+script in `data/`, not committed):
+
+| Question | Flag off | Flag on |
+| --- | --- | --- |
+| Main kinds of Rust crates | 4 example crates from arbitrary chunks (`heck`, `cc`, `tinyvec`, `rustls`) | 7 kinds, each cited to a community report |
+| Types of apps on F-Droid | 2 categories (Reading, News) | 9 categories (Action Game, Alarm Clock, Board Game, Camera, Cloud Storage, Development, Diet, Download, Reading) |
+| Overview of the licenses | 3 arbitrary examples (Apache-2.0, AGPL-3.0-only, MIT) | Apache-2.0 and MIT on the crates, BSD, GPL, LGPL and MIT on Homebrew, Zlib, one LLVM exception, AGPL-3.0-only and GPL-3.0-or-later on F-Droid |
+| Control: license of `foldhash` | Zlib, local scope | Zlib, local scope |
+
+Every claim in the three global answers matches the text of the report point it cites, and none is invented. The
+global answers are much broader than the local ones. The control question stayed local in both runs with the same
+answer. Three weaknesses showed up, none of them a false statement:
+
+- **Small groups look as important as large ones.** "It includes cryptography crates" rests on a 4-node group
+  about one crate (`ring`), and "API-binding and network-programming crates" on one crate (`socket2`). The answer
+  gives no counts, so these sit beside the 17-node hashing group as if they were equally main.
+- **The answer looks complete when it is not.** The map step keeps 8 points. The F-Droid answer lists nine
+  categories without "for example", although there are many more. The license overview leaves out the largest
+  license group in the data (24 packages under AGPL-3.0-or-later) and names only AGPL-3.0-only and
+  GPL-3.0-or-later from two apps.
+- **Some citations do not show the claim.** For five of the eight F-Droid reports the first link is the generic
+  listing page `https://f-droid.org/en/packages/`, so a reader who follows [4] for "Camera" lands on the list of
+  all packages and not on a camera app.
+
+The cost of one global question was not measured in this check; the estimate is about 0.004 USD. The flag stays
+off by default. The case for it rests on three questions read by hand.
+
 ### What is left, updated
 
 - `ms-02`: seed selection (see above), not the hub's walk or facts.
@@ -410,3 +451,8 @@ not committed.
 - The judge is a model and can be generous, and the sample is 30 questions, so one question is worth about
   3 points.
 - The loose rule merged `baresip+` into `baresip`, which are different apps.
+- Global search lists its 8 best report points without counts or sizes, so a group of three nodes looks as
+  important as a group of thirty, and a partial list can read as complete.
+- For several F-Droid reports the first link is the generic listing page, so the citation does not show the
+  claim.
+- The word list for broad questions matches `theme` inside a package name (`adwaita-icon-theme`).

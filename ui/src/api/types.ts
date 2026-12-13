@@ -115,6 +115,7 @@ export type AskDone = {
   removed: number
   sources: AnySource[]
   subgraph?: Subgraph
+  scope?: 'local' | 'global'
   model: string
   latency_ms: number
 }
@@ -129,7 +130,16 @@ export type FactSource = {
   urls: string[]
   text: string
 }
-export type AnySource = Source | FactSource
+export type ReportSource = {
+  number: number
+  kind: 'report'
+  community_id: number
+  title: string
+  url: string
+  urls: string[]
+  text: string
+}
+export type AnySource = Source | FactSource | ReportSource
 export type GraphNode = { id: number; type: string; name: string; depth: number }
 export type GraphEdge = {
   id: number
