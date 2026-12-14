@@ -300,6 +300,8 @@ prompt once anyway (strength), so that one rebuild also removes the line. No fur
 rebuild was made. The full backfill after strength and lookalike cost 1.08 USD (3,855 extraction calls, 2.615 to 3.698 USD in
 `model_usage`), after a trial on 15 pages that cost 0.015 USD.
 
+Total model spend across all Phase 2 evaluation runs (embeddings, extraction, answering and judging), with fixes and tests, was 4.29 USD.
+
 ## After Global search
 
 The strength and vector-seed steps were measured on the same 30 questions, with the same judge and profile.
