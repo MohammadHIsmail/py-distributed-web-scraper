@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 - 2026-12-10
+## 2.0.0 - 2026-12-14
 
 Phase 2: RAG and GraphRAG (Track 1).
 
